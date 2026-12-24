@@ -231,7 +231,6 @@ modules:
     buildsystem: meson
     config-opts:
       - -Dprebuilt_server=scrcpy-server
-      - -Dcompile_server=false
       - -Db_lto=true
       - -Dbuildtype=release
     sources:
