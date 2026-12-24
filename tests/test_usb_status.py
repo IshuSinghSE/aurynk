@@ -49,11 +49,11 @@ class TestUSBStatus(unittest.TestCase):
         self.assertEqual(self.button.label, "Connected")
         self.assertEqual(self.button.classes, {"suggested-action"})
 
-
     def test_debugging_off_is_not_shown_as_connected(self):
         self.button = Button()
         self.assertTrue(self.check("not_found"))  # keep polling
         self.assertEqual(self.button.label, "Debugging off")
+
 
 if __name__ == "__main__":
     unittest.main()
