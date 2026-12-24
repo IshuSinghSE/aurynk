@@ -1787,13 +1787,15 @@ class AurynkWindow(Adw.ApplicationWindow):
     def _update_usb_status(self, button, usb_serial: str) -> bool:
         """Show the USB device state. Returns True while it still needs checking."""
         _is_authorized, state = self._check_usb_authorization(usb_serial)
-        if state == "unauthorized":
-            button.set_label(_("Not authorized"))
+        # "not_found" means adb cannot see the phone: USB debugging is off
+        problem = {"unauthorized": _("Not authorized"), "not_found": _("Debugging off")}.get(state)
+        if problem:
+            button.set_label(problem)
             button.remove_css_class("suggested-action")
         else:
             button.set_label(_("Connected"))
             button.add_css_class("suggested-action")
-        return state == "unauthorized"
+        return problem is not None
 
     def _show_usb_unauthorized_dialog(self, device_name: str):
         """Show dialog when USB device is not authorized."""
