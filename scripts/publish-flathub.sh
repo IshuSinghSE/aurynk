@@ -80,11 +80,11 @@ scrcpy_block = [
     '      - -Dbuildtype=release\n',
     '    sources:\n',
     '      - type: archive\n',
-    '        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v3.3.3.tar.gz\n',
-    '        sha256: 87fcd360a6bb6ca070ffd217bd33b33fb808b0a1572b464da51dde3fd3f6f60e\n',
+    '        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v5.2.tar.gz\n',
+    '        sha256: c920f5d70b2eec242cf8f227e68ad01a8e75e2e7328ee579940d937986f2ff34\n',
     '      - type: file\n',
-    '        url: https://github.com/Genymobile/scrcpy/releases/download/v3.3.3/scrcpy-server-v3.3.3\n',
-    '        sha256: 7e70323ba7f259649dd4acce97ac4fefbae8102b2c6d91e2e7be613fd5354be0\n',
+    '        url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-server-v5.2\n',
+    '        sha256: 24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56\n',
     '        dest-filename: scrcpy-server\n',
     '\n'
 ]

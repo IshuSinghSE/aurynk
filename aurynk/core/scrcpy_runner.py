@@ -22,6 +22,13 @@ except ImportError:
 logger = get_logger("ScrcpyManager")
 
 
+def _orientation_args(rotation):
+    """scrcpy options for the saved rotation (quarter turns counterclockwise)."""
+    if rotation not in (1, 2, 3):
+        return []
+    return ["--display-orientation", str(360 - 90 * rotation)]
+
+
 class ScrcpyManager:
     """
     Handles scrcpy process management for device mirroring.
@@ -208,8 +215,7 @@ class ScrcpyManager:
                 cmd.extend(["--max-size", str(max_size)])
 
             rotation = settings.get("scrcpy", "rotation", 0)
-            if rotation > 0:
-                cmd.extend(["--rotation", str(rotation)])
+            cmd.extend(_orientation_args(rotation))
 
             if settings.get("scrcpy", "stay_awake", True):
                 cmd.append("--stay-awake")
@@ -631,8 +637,7 @@ class ScrcpyManager:
                 cmd.extend(["--max-size", str(max_size)])
 
             rotation = settings.get("scrcpy", "rotation", 0)
-            if rotation > 0:
-                cmd.extend(["--rotation", str(rotation)])
+            cmd.extend(_orientation_args(rotation))
 
             if settings.get("scrcpy", "stay_awake", True):
                 cmd.append("--stay-awake")
