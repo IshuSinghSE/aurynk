@@ -63,7 +63,6 @@ class SettingsManager:
             "turn_screen_off": False,
             "new_display": False,
             "notch": "punch-hole",
-            "device_cutout": "",
             "phone_frame": False,
             "no_control": False,
             "disable_screensaver": True,

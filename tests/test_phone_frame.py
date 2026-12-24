@@ -11,7 +11,7 @@ class TestPhoneFrame(unittest.TestCase):
         settings.get.side_effect = lambda _c, key, default=None: values.get(key, default)
         env = {}
         with mock.patch.object(scrcpy_runner.subprocess, "Popen"):
-            scrcpy_runner._launch_scrcpy(["scrcpy"], env, settings, "S")
+            scrcpy_runner._launch_scrcpy(["scrcpy"], env, settings)
         return env
 
     def test_off_by_default(self):

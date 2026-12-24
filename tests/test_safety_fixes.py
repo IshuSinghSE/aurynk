@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from aurynk.core import scrcpy_runner
 from aurynk.core.device_manager import DeviceStore
 from aurynk.utils import adb_utils
 from aurynk.utils.files import keep_unreadable_copy, write_json_atomic
@@ -73,21 +72,6 @@ class TestShowTouches(unittest.TestCase):
                 for s in ("USB1", "1.2.3.4:5")
             ],
         )
-
-
-class TestCutoutCleanup(unittest.TestCase):
-    def test_cutout_is_removed_when_scrcpy_cannot_start(self):
-        settings = mock.Mock()
-        settings.get.side_effect = lambda _c, key, default=None: (
-            "tall" if key == "device_cutout" else default
-        )
-        with (
-            mock.patch.object(scrcpy_runner, "_set_device_cutout", return_value=True) as cutout,
-            mock.patch.object(scrcpy_runner.subprocess, "Popen", side_effect=OSError),
-        ):
-            with self.assertRaises(OSError):
-                scrcpy_runner._launch_scrcpy(["scrcpy"], {}, settings, "S")
-        self.assertEqual([c.args[3] for c in cutout.call_args_list], [True, False])
 
 
 if __name__ == "__main__":

@@ -1279,31 +1279,6 @@ class SettingsWindow(Adw.PreferencesWindow):
         notch_row.connect("notify::selected", on_notch_row_changed)
         control_group.add(notch_row)
 
-        # Cutout simulated by Android itself
-        cutout_row_values = ["", "corner", "double", "hole", "tall", "waterfall"]
-        cutout_row_labels = [
-            _("Off"),
-            _("Corner"),
-            _("Double"),
-            _("Punch-hole"),
-            _("Tall notch"),
-            _("Waterfall"),
-        ]
-        cutout_row = Adw.ComboRow()
-        cutout_row.set_title(_("Simulated Phone Cutout"))
-        cutout_row.set_subtitle(_("Changes the phone screen while mirroring, so apps adapt."))
-        cutout_row.set_model(Gtk.StringList.new(cutout_row_labels))
-        current = self.settings.get("scrcpy", "device_cutout", "")
-        cutout_row.set_selected(
-            cutout_row_values.index(current) if current in cutout_row_values else 0
-        )
-
-        def on_cutout_row_changed(row, _):
-            self.settings.set("scrcpy", "device_cutout", cutout_row_values[row.get_selected()])
-
-        cutout_row.connect("notify::selected", on_cutout_row_changed)
-        control_group.add(cutout_row)
-
         # Read-only Mode
         readonly_mode = Adw.SwitchRow()
         readonly_mode.set_title(_("View-only Mode"))
