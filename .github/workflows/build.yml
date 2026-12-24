@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-      - '1.*'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -14,7 +13,7 @@ on:
         default: ''
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   VERSION: ${{ inputs.version != '' && inputs.version || (github.ref_type == 'tag' && github.ref_name || '') }}
@@ -124,7 +123,8 @@ jobs:
 
       - name: Download appimagetool
         run: |
-          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          wget -q https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage -O appimagetool
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
           chmod +x appimagetool
 
       - name: Build AppImage
@@ -185,29 +185,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Clone upstream source
-        run: |
-          git clone https://github.com/IshuSinghSE/aurynk.git aurynk-src
-
       - name: Resolve version
         run: |
           if [ -z "$VERSION" ]; then
-            VERSION=$(grep -m1 "version:" aurynk-src/meson.build | grep -o '[0-9.]*' 2>/dev/null)
-          fi
-          if [ -z "$VERSION" ]; then
-            VERSION=$(grep -m1 '^version' aurynk-src/Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/' 2>/dev/null)
-          fi
-          if [ -z "$VERSION" ]; then
-            VERSION=$(grep -m1 '^  VERSION' aurynk-src/CMakeLists.txt | grep -o '[0-9.]*')
+            VERSION=$(grep -m1 "version:" meson.build | grep -o '[0-9.]*')
           fi
           VERSION=${VERSION#v}
           echo "Building version $VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Checkout version and create source tarball
-        run: |
-          git -C aurynk-src checkout -q "${VERSION}" 2>/dev/null || git -C aurynk-src checkout -q "v${VERSION}"
-          git -C aurynk-src archive --prefix=aurynk-${VERSION}/ --format=tar.gz HEAD > aurynk-src.tar.gz
+      - name: Create source tarball
+        run: git archive --prefix=aurynk-${VERSION}/ --format=tar.gz HEAD > aurynk-src.tar.gz
 
       - name: Prepare PKGBUILD
         run: |
@@ -259,6 +247,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     needs: [deb, appimage, rpm, pacman]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -310,7 +300,7 @@ jobs:
         with:
           files: artifacts/*
           body_path: release_notes.md
-          draft: false
+          draft: true
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

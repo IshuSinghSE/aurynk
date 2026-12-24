@@ -106,7 +106,7 @@ override_dh_python3:
 
 ### Ubuntu 22.04
 - `libadwaita-1` in universe repository
-- `python3-qrcode` may need `pip install --break-system-packages qrcode`
+- `python3-qrcode` may need a virtual environment: `python3 -m venv --system-site-packages .venv && .venv/bin/pip install qrcode`
 
 ### Ubuntu 24.04+
 - All dependencies in main/universe
@@ -133,7 +133,7 @@ If you encounter a packaging issue:
 1. Check this file first
 2. Run with verbose output: `./aurynk-x86_64.AppImage --verbose`
 3. Check `~/.local/share/aurynk/logs/`
-4. Open issue at https://github.com/TheRealFame/Aurynk-Packaged/issues
+4. Open issue at https://github.com/IshuSinghSE/aurynk/issues
 
 Include:
 - Distro & version
