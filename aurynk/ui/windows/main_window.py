@@ -1114,10 +1114,17 @@ class AurynkWindow(Adw.ApplicationWindow):
         status_btn.set_valign(Gtk.Align.CENTER)
 
         if is_usb:
-            # USB devices are always "connected"
-            status_btn.set_label(_("Connected"))
+            # USB devices are plugged in, but the phone may not have allowed this computer
             status_btn.set_sensitive(False)  # Disabled for USB
-            status_btn.add_css_class("suggested-action")
+            serial = device.get("adb_serial") or device.get("serial") or device.get("short_serial")
+            if self._update_usb_status(status_btn, serial):
+                # Recheck until allowed, or until the row is removed from the window
+                GLib.timeout_add_seconds(
+                    3,
+                    lambda button=status_btn, serial=serial: (
+                        button.get_root() is not None and self._update_usb_status(button, serial)
+                    ),
+                )
         else:
             # Wireless devices can connect/disconnect
             address = device.get("address")
@@ -1776,6 +1783,17 @@ class AurynkWindow(Adw.ApplicationWindow):
             return (False, "not_found")
         except Exception:
             return (False, "error")
+
+    def _update_usb_status(self, button, usb_serial: str) -> bool:
+        """Show the USB device state. Returns True while it still needs checking."""
+        _is_authorized, state = self._check_usb_authorization(usb_serial)
+        if state == "unauthorized":
+            button.set_label(_("Not authorized"))
+            button.remove_css_class("suggested-action")
+        else:
+            button.set_label(_("Connected"))
+            button.add_css_class("suggested-action")
+        return state == "unauthorized"
 
     def _show_usb_unauthorized_dialog(self, device_name: str):
         """Show dialog when USB device is not authorized."""
