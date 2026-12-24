@@ -40,6 +40,24 @@ jobs:
           name: aurynk-flatpak
           path: aurynk.flatpak
 
+  # ARM builds adb and scrcpy from different modules than x86, so build it too
+  flatpak-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: aurynk-arm64.flatpak
+          manifest-path: flatpak/io.github.IshuSinghSE.aurynk.yml
+          arch: aarch64
+          cache-key: flatpak-builder-arm64-${{ github.sha }}
+
   notify:
     needs: flatpak
     if: github.event_name == 'pull_request'
