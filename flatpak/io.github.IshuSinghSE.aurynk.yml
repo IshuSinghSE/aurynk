@@ -126,6 +126,7 @@ modules:
   - name: android-tools
     only-arches: [aarch64]
     buildsystem: cmake-ninja
+    builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DANDROID_TOOLS_USE_BUNDLED_FMT=ON
