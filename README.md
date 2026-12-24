@@ -243,3 +243,20 @@ Aurynk is free and open source software licensed under GPL-3.0-or-later.
   <strong>⭐ Star us on GitHub if you find Aurynk useful!</strong><br>
   <a href="https://github.com/IshuSinghSE/aurynk">🔗 GitHub Repository</a>
 </p>
+
+## Installation via Debian Package
+
+Download the `.deb` from the [Releases page](https://github.com/IshuSinghSE/aurynk/releases) (available from the next release) and install it with its dependencies:
+
+```bash
+sudo apt install ./aurynk_*.deb
+```
+
+### Building from Source
+
+```bash
+sudo apt install meson ninja-build python3 python3-gi python3-setuptools python3-qrcode python3-zeroconf python3-pyudev pkg-config libglib2.0-dev libgtk-4-dev libadwaita-1-dev python3-dev gettext
+meson setup builddir --prefix=/usr
+ninja -C builddir
+sudo ninja -C builddir install
+```
