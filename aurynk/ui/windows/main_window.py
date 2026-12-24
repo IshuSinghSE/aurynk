@@ -142,6 +142,8 @@ class AurynkWindow(Adw.ApplicationWindow):
         self.set_title("Aurynk")
         self.set_icon_name("io.github.IshuSinghSE.aurynk")
         self.set_default_size(700, 520)
+        # Narrower than this, device names and details no longer fit beside the buttons
+        self.set_size_request(680, 400)
         # Store window position when hiding
         self._stored_position = None
         # Handle close-request to hide window instead of closing app
