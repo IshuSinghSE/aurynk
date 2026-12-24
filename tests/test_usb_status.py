@@ -54,6 +54,11 @@ class TestUSBStatus(unittest.TestCase):
         self.assertTrue(self.check("not_found"))  # keep polling
         self.assertEqual(self.button.label, "Debugging off")
 
+    def test_looks_up_the_serial_adb_uses_not_the_udev_name(self):
+        serial_of = load("_usb_adb_serial", {})
+        device = {"serial": "Xiaomi_Redmi_6TI7", "short_serial": "6TI7"}
+        self.assertEqual(serial_of(None, device), "6TI7")
+
 
 if __name__ == "__main__":
     unittest.main()
