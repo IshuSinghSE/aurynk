@@ -86,6 +86,8 @@ scrcpy_block = [
     '        url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-server-v5.2\n',
     '        sha256: 24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56\n',
     '        dest-filename: scrcpy-server\n',
+    '      - type: patch\n',
+    '        path: patches/scrcpy-notch.patch\n',
     '\n'
 ]
 aurynk_block = [

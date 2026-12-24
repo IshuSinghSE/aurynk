@@ -22,6 +22,26 @@ except ImportError:
 logger = get_logger("ScrcpyManager")
 
 
+# Drawn over the mirror window by our patched scrcpy (ignored by an unpatched one)
+NOTCH_PRESETS = ("punch-hole", "drop", "wide", "island")
+# Android's built-in "simulate a display cutout" overlays
+DEVICE_CUTOUTS = ("corner", "double", "hole", "tall", "waterfall")
+
+
+def _set_device_cutout(adb_path, serial, name, enable):
+    """Turn a simulated cutout on or off on the device. Returns True on success."""
+    if name not in DEVICE_CUTOUTS:
+        return False
+    overlay = f"com.android.internal.display.cutout.emulation.{name}"
+    action = ["enable-exclusive", "--category"] if enable else ["disable"]
+    cmd = [adb_path, "-s", serial, "shell", "cmd", "overlay", *action, overlay]
+    try:
+        return subprocess.run(cmd, check=False, timeout=5).returncode == 0
+    except Exception as e:
+        logger.warning(f"Failed to change the display cutout: {e}")
+        return False
+
+
 def _device_args(settings):
     """scrcpy options that control what happens on the device."""
     args = []
@@ -327,7 +347,13 @@ class ScrcpyManager:
 
             logger.info(f"Starting scrcpy with command: {' '.join(cmd)}")
 
+            env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
+            cutout = settings.get("scrcpy", "device_cutout", "")
+            adb_path = settings.get("adb", "adb_path", "adb")
+            cutout_on = _set_device_cutout(adb_path, serial, cutout, True)
+
             proc = subprocess.Popen(cmd, env=env)
+            proc.device_cutout = (adb_path, cutout) if cutout_on else None
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started
@@ -731,7 +757,13 @@ class ScrcpyManager:
 
             logger.info(f"Starting USB scrcpy with command: {' '.join(cmd)}")
 
+            env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
+            cutout = settings.get("scrcpy", "device_cutout", "")
+            adb_path = settings.get("adb", "adb_path", "adb")
+            cutout_on = _set_device_cutout(adb_path, serial, cutout, True)
+
             proc = subprocess.Popen(cmd, env=env)
+            proc.device_cutout = (adb_path, cutout) if cutout_on else None
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started
@@ -767,6 +799,11 @@ class ScrcpyManager:
         except Exception as e:
             logger.error(f"Error monitoring process {serial}: {e}")
         finally:
+            # Undo the cutout, unless a newer mirror of this device is running
+            cutout = getattr(proc, "device_cutout", None)
+            if cutout and self.processes.get(serial) in (None, proc):
+                _set_device_cutout(cutout[0], serial, cutout[1], False)
+
             # Only remove if it's still the same process object (handle race with restart)
             if serial in self.processes and self.processes[serial] == proc:
                 del self.processes[serial]

@@ -212,23 +212,8 @@ modules:
         tag: "0.5.94"
         commit: 31e8bb083b307e1cc96af4874a94707727bd1e79
 
-  # scrcpy - use pre-built binary on x86_64
+  # scrcpy - built from source so the notch preview patch applies
   - name: scrcpy
-    only-arches: [x86_64]
-    buildsystem: simple
-    build-commands:
-      - install -Dm755 scrcpy /app/bin/scrcpy
-      - install -Dm644 -t /app/bin scrcpy.png disconnected.png
-      - install -Dm644 scrcpy-server /app/share/scrcpy/scrcpy-server
-    sources:
-      - type: archive
-        url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-linux-x86_64-v5.2.tar.gz
-        sha256: b5a13b73dd82d39dd2816b68e28c2f1ef8944d116b29b21b7f0ffd4cda174a9d
-        strip-components: 1
-
-  # scrcpy - build from source on non-x86_64
-  - name: scrcpy-source
-    only-arches: [aarch64]
     buildsystem: meson
     config-opts:
       - -Dprebuilt_server=scrcpy-server
@@ -242,6 +227,8 @@ modules:
         url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-server-v5.2
         sha256: 24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56
         dest-filename: scrcpy-server
+      - type: patch
+        path: patches/scrcpy-notch.patch
 
   # Build the local project directly
   - name: aurynk

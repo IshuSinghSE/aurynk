@@ -61,6 +61,8 @@ class SettingsManager:
             "show_touches": False,
             "turn_screen_off": False,
             "new_display": False,
+            "notch": "punch-hole",
+            "device_cutout": "",
             "no_control": False,
             "disable_screensaver": True,
             "record": False,

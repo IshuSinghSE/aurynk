@@ -1,0 +1,112 @@
+--- a/app/src/screen.c
++++ b/app/src/screen.c
+@@ -6,6 +6,7 @@
+ 
+ #include "events.h"
+ #include "icon.h"
++#include "notch.h"
+ #include "options.h"
+ #include "util/log.h"
+ #include "util/sdl.h"
+@@ -350,6 +351,10 @@
+         LOGE("Could not render texture: %s", SDL_GetError());
+     }
+ 
++    if (!screen->is_icon_active) {
++        sc_notch_render(renderer, &screen->rect);
++    }
++
+ end:
+     sc_sdl_render_present(renderer);
+ }
+--- /dev/null
++++ b/app/src/notch.h
+@@ -0,0 +1,88 @@
++// Aurynk: draw a simulated notch over the mirrored picture.
++// Selected with the AURYNK_NOTCH environment variable.
++#ifndef SC_NOTCH_H
++#define SC_NOTCH_H
++
++#include <stdbool.h>
++#include <stdlib.h>
++#include <string.h>
++#include <SDL3/SDL.h>
++
++struct sc_notch {
++    const char *name;
++    // all relative to the short side of the picture
++    float width;
++    float height;
++    float margin; // distance from the top edge
++    float top_radius;
++    float bottom_radius;
++};
++
++static const struct sc_notch sc_notches[] = {
++    {"punch-hole", 0.060f, 0.060f, 0.028f, 0.030f, 0.030f},
++    {"drop",       0.130f, 0.075f, 0.000f, 0.000f, 0.065f},
++    {"wide",       0.500f, 0.075f, 0.000f, 0.000f, 0.045f},
++    {"island",     0.310f, 0.090f, 0.028f, 0.045f, 0.045f},
++};
++
++// Horizontal inset of a rounded corner at distance d from the flat edge
++static inline float
++sc_notch_inset(float radius, float d) {
++    if (d >= radius) {
++        return 0;
++    }
++    float dy = radius - d;
++    return radius - SDL_sqrtf(radius * radius - dy * dy);
++}
++
++// content is where the picture is drawn; the notch goes at its top, or on its
++// left side in landscape
++static inline void
++sc_notch_render(SDL_Renderer *renderer, const SDL_FRect *content) {
++    const char *name = getenv("AURYNK_NOTCH");
++    if (!name) {
++        return;
++    }
++
++    const struct sc_notch *notch = NULL;
++    for (size_t i = 0; i < sizeof(sc_notches) / sizeof(sc_notches[0]); ++i) {
++        if (!strcmp(name, sc_notches[i].name)) {
++            notch = &sc_notches[i];
++        }
++    }
++    if (!notch) {
++        return;
++    }
++
++    bool landscape = content->w > content->h;
++    float side = landscape ? content->h : content->w;
++    float width = notch->width * side;
++    float height = notch->height * side;
++    float margin = notch->margin * side;
++
++    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
++    // one line per pixel of depth
++    for (int i = 0; i < (int) height; ++i) {
++        float d = i + 0.5f;
++        float top = sc_notch_inset(notch->top_radius * side, d);
++        float bottom = sc_notch_inset(notch->bottom_radius * side, height - d);
++        float inset = top > bottom ? top : bottom;
++        float length = width - 2 * inset;
++
++        SDL_FRect line;
++        if (landscape) {
++            line.x = content->x + margin + i;
++            line.y = content->y + (content->h - width) / 2 + inset;
++            line.w = 1;
++            line.h = length;
++        } else {
++            line.x = content->x + (content->w - width) / 2 + inset;
++            line.y = content->y + margin + i;
++            line.w = length;
++            line.h = 1;
++        }
++        SDL_RenderFillRect(renderer, &line);
++    }
++}
++
++#endif
