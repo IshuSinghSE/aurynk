@@ -2,6 +2,7 @@ import json
 import os
 from typing import Any, Dict, List
 
+from aurynk.utils.files import keep_unreadable_copy, write_json_atomic
 from aurynk.utils.logger import get_logger
 
 logger = get_logger("DeviceStore")
@@ -32,6 +33,7 @@ class DeviceStore:
                 self._devices = json.loads(data) if data else []
         except Exception as e:
             logger.error(f"Error loading devices: {e}")
+            keep_unreadable_copy(self.path)
             self._devices = []
 
     def get_devices(self) -> List[Dict[str, Any]]:
@@ -163,8 +165,7 @@ class DeviceStore:
         """Save the current list of devices to the JSON file."""
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         try:
-            with open(self.path, "w") as f:
-                json.dump(self._devices, f, indent=2)
+            write_json_atomic(self.path, self._devices, indent=2)
         except Exception as e:
             logger.error(f"Error saving devices: {e}")
         else:

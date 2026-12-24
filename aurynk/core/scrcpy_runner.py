@@ -42,6 +42,23 @@ def _set_device_cutout(adb_path, serial, name, enable):
         return False
 
 
+def _launch_scrcpy(cmd, env, settings, serial):
+    """Start scrcpy with the chosen notch preview and simulated cutout."""
+    env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
+    cutout = settings.get("scrcpy", "device_cutout", "")
+    adb_path = settings.get("adb", "adb_path", "adb")
+    cutout_on = _set_device_cutout(adb_path, serial, cutout, True)
+    try:
+        proc = subprocess.Popen(cmd, env=env)
+    except Exception:
+        # Nothing will exit later to undo it
+        if cutout_on:
+            _set_device_cutout(adb_path, serial, cutout, False)
+        raise
+    proc.device_cutout = (adb_path, cutout) if cutout_on else None
+    return proc
+
+
 def _device_args(settings):
     """scrcpy options that control what happens on the device."""
     args = []
@@ -347,13 +364,7 @@ class ScrcpyManager:
 
             logger.info(f"Starting scrcpy with command: {' '.join(cmd)}")
 
-            env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
-            cutout = settings.get("scrcpy", "device_cutout", "")
-            adb_path = settings.get("adb", "adb_path", "adb")
-            cutout_on = _set_device_cutout(adb_path, serial, cutout, True)
-
-            proc = subprocess.Popen(cmd, env=env)
-            proc.device_cutout = (adb_path, cutout) if cutout_on else None
+            proc = _launch_scrcpy(cmd, env, settings, serial)
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started
@@ -757,13 +768,7 @@ class ScrcpyManager:
 
             logger.info(f"Starting USB scrcpy with command: {' '.join(cmd)}")
 
-            env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
-            cutout = settings.get("scrcpy", "device_cutout", "")
-            adb_path = settings.get("adb", "adb_path", "adb")
-            cutout_on = _set_device_cutout(adb_path, serial, cutout, True)
-
-            proc = subprocess.Popen(cmd, env=env)
-            proc.device_cutout = (adb_path, cutout) if cutout_on else None
+            proc = _launch_scrcpy(cmd, env, settings, serial)
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started

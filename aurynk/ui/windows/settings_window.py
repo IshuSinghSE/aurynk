@@ -1179,19 +1179,12 @@ class SettingsWindow(Adw.PreferencesWindow):
             self.settings.set("scrcpy", "show_touches", switch.get_active())
             # Immediately update device setting via adb
             try:
-                import subprocess
-
                 adb_path = self.settings.get("adb", "adb_path", None)
                 if not adb_path:
                     adb_path = "adb"
-                value = "1" if switch.get_active() else "0"
-                import logging
+                from aurynk.utils.adb_utils import set_show_touches
 
-                logging.info(f"Using adb path: {adb_path} for show_touches toggle")
-                subprocess.run(
-                    [adb_path, "shell", "settings", "put", "system", "show_touches", value],
-                    check=False,
-                )
+                set_show_touches(adb_path, switch.get_active())
             except Exception as e:
                 import logging
 

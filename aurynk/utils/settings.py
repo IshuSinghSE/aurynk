@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from aurynk.utils.files import keep_unreadable_copy, write_json_atomic
 from aurynk.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -127,6 +128,7 @@ class SettingsManager:
                 self.save()
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse settings file: {e}")
+            keep_unreadable_copy(self._config_file)
             self._settings = self.DEFAULT_SETTINGS.copy()
             logger.warning("Using default settings due to parse error")
         except Exception as e:
@@ -149,8 +151,7 @@ class SettingsManager:
     def save(self) -> bool:
         """Save current settings to the configuration file."""
         try:
-            with open(self._config_file, "w", encoding="utf-8") as f:
-                json.dump(self._settings, f, indent=2, ensure_ascii=False)
+            write_json_atomic(self._config_file, self._settings, indent=2, ensure_ascii=False)
             logger.info("Settings saved successfully")
             return True
         except Exception as e:

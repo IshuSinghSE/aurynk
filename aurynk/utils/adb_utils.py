@@ -15,6 +15,19 @@ def get_adb_path():
     return "adb"
 
 
+def set_show_touches(adb_path, enabled):
+    """Turn "show touches" on or off on every connected device."""
+    import subprocess
+
+    listing = subprocess.run([adb_path, "devices"], capture_output=True, text=True, timeout=5)
+    for line in listing.stdout.splitlines():
+        serial, _, state = line.partition("\t")
+        if state == "device":
+            value = "1" if enabled else "0"
+            cmd = [adb_path, "-s", serial, "shell", "settings", "put", "system", "show_touches"]
+            subprocess.run([*cmd, value], check=False, timeout=5)
+
+
 def is_device_connected(address, connect_port):
     """Check if a device is connected via adb."""
     import subprocess

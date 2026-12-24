@@ -484,7 +484,9 @@ class DeviceMonitor:
                             )
                             if auto_unpair:
 
-                                def do_unpair_on_main():
+                                def do_unpair_on_main(
+                                    address=address, require_confirm=require_confirm
+                                ):
                                     try:
                                         from gi.repository import Adw, Gtk
 
