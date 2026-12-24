@@ -74,3 +74,6 @@ flathub/
 ADB-QR/
 experiments/
 nightly/
+
+# Built by device-helper/build.sh
+data/helper/

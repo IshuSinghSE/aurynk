@@ -47,6 +47,10 @@ echo "✅ SHA256: $SHA256"
 mkdir -p "$(dirname "$MANIFEST_DEST")/patches"
 cp "$(dirname "$MANIFEST_SRC")/patches/scrcpy-notch.patch" "$(dirname "$MANIFEST_DEST")/patches/"
 
+# The icon helper is built from these two files
+mkdir -p "$(dirname "$MANIFEST_DEST")/device-helper"
+cp device-helper/AppIcons.java device-helper/build.sh "$(dirname "$MANIFEST_DEST")/device-helper/"
+
 # 2. Perform the transformation
 echo "🔄 Transforming manifest..."
 
@@ -173,5 +177,6 @@ with open(dest_file, 'w') as f:
     f.writelines(output)
 "
 
+sed "s|path: ../device-helper/|path: device-helper/|" "$MANIFEST_DEST" > "$MANIFEST_DEST.tmp" && mv "$MANIFEST_DEST.tmp" "$MANIFEST_DEST"
 echo "✅ Manifest created at $MANIFEST_DEST"
 echo "   Now go to $FLATHUB_DIR, commit, and push!"

@@ -2,6 +2,9 @@ app-id: io.github.IshuSinghSE.aurynk
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
+sdk-extensions:
+  # Java, to build the app icon helper
+  - org.freedesktop.Sdk.Extension.openjdk21
 command: aurynk
 
 finish-args:
@@ -229,6 +232,26 @@ modules:
         dest-filename: scrcpy-server
       - type: patch
         path: patches/scrcpy-notch.patch
+
+  # Runs on the Android device to read app names and icons
+  - name: app-icons-helper
+    buildsystem: simple
+    build-commands:
+      - . /usr/lib/sdk/openjdk21/enable.sh && ANDROID_JAR="$PWD/platform/android.jar"
+        D8="java -cp $PWD/r8.jar com.android.tools.r8.D8" sh build.sh /app/share/aurynk/helper/app-icons.jar
+    sources:
+      - type: file
+        path: ../device-helper/AppIcons.java
+      - type: file
+        path: ../device-helper/build.sh
+      - type: archive
+        url: https://dl.google.com/android/repository/platform-35_r02.zip
+        sha256: 0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0
+        dest: platform
+      - type: file
+        url: https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.13.25/r8-8.13.25.jar
+        sha256: 0d4f2f68c4fcbc9434eff122f41feb6fb1d98efd2faa530cec1abacab1cea03d
+        dest-filename: r8.jar
 
   # Build the local project directly
   - name: aurynk

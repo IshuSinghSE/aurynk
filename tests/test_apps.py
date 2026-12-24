@@ -77,8 +77,15 @@ class TestIcons(unittest.TestCase):
             self.assertEqual(len(apps.load_cache("192.168.1.4:40999")), 2)
             self.assertEqual(apps.load_cache("192.168.1.5:40001"), [])
 
-    def test_helper_is_in_the_repository(self):
-        self.assertTrue(os.path.isfile(apps.helper_path()))
+    def test_packaging_builds_the_helper(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        for name in (
+            "flatpak/io.github.IshuSinghSE.aurynk.yml",
+            ".github/workflows/build.yml",
+            "snapcraft.yaml",
+        ):
+            with open(os.path.join(root, name), encoding="utf-8") as f:
+                self.assertIn("build.sh", f.read(), name)
 
 
 if __name__ == "__main__":
