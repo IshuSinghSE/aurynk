@@ -45,6 +45,7 @@ def _set_device_cutout(adb_path, serial, name, enable):
 def _launch_scrcpy(cmd, env, settings, serial):
     """Start scrcpy with the chosen notch preview and simulated cutout."""
     env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
+    env["AURYNK_FRAME"] = "1" if settings.get("scrcpy", "phone_frame", False) else "0"
     cutout = settings.get("scrcpy", "device_cutout", "")
     adb_path = settings.get("adb", "adb_path", "adb")
     cutout_on = _set_device_cutout(adb_path, serial, cutout, True)

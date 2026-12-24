@@ -8,11 +8,25 @@
  #include "options.h"
  #include "util/log.h"
  #include "util/sdl.h"
-@@ -350,6 +351,12 @@
+@@ -274,6 +275,10 @@
+     compute_content_rect(window_size, screen->content_size,
+                          screen->is_icon_active, screen->render_fit,
+                          &screen->rect);
++    if (!screen->is_icon_active) {
++        // clicks are mapped through the same rectangle, so they stay accurate
++        sc_frame_fit(&screen->rect);
++    }
+ }
+ 
+ // render the texture to the renderer
+@@ -350,6 +355,15 @@
          LOGE("Could not render texture: %s", SDL_GetError());
      }
  
 +    if (!screen->is_icon_active) {
++        sc_frame_render(renderer, &screen->rect,
++                        sc_orientation_get_rotation(screen->orientation),
++                        sc_orientation_is_mirror(screen->orientation));
 +        sc_notch_render(renderer, &screen->rect,
 +                        sc_orientation_get_rotation(screen->orientation),
 +                        sc_orientation_is_mirror(screen->orientation));
@@ -21,9 +35,21 @@
  end:
      sc_sdl_render_present(renderer);
  }
+@@ -618,6 +632,11 @@
+         height = params->window_height;
+     }
+ 
++    if (sc_frame_enabled()) {
++        // see-through around the phone body
++        window_flags |= SDL_WINDOW_TRANSPARENT;
++    }
++
+     // The window will be positioned and sized on first video frame
+     screen->window =
+         sc_sdl_create_window(title, x, y, width, height, window_flags);
 --- /dev/null
 +++ b/app/src/notch.h
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,319 @@
 +// Aurynk: draw a simulated notch and camera over the mirrored picture.
 +// Selected with the AURYNK_NOTCH environment variable.
 +#ifndef SC_NOTCH_H
@@ -191,6 +217,153 @@
 +                    150, 180, 235, 210);
 +    sc_notch_circle(&f, u + r * 0.22f, v + r * 0.24f, r * 0.08f,
 +                    120, 140, 200, 150);
++
++    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
++}
++
++// Phone frame around the picture, enabled with AURYNK_FRAME=1. All sizes are
++// relative to the short side of the picture
++#define SC_FRAME_BEZEL 0.038f
++#define SC_FRAME_RIM 0.010f
++#define SC_FRAME_BUTTON 0.012f
++#define SC_FRAME_CORNER 0.085f // of the screen
++
++static inline bool
++sc_frame_enabled(void) {
++    const char *value = getenv("AURYNK_FRAME");
++    return value && !strcmp(value, "1");
++}
++
++// Shrink the picture, keeping its shape, so the frame fits around it
++static inline void
++sc_frame_fit(SDL_FRect *rect) {
++    if (!sc_frame_enabled()) {
++        return;
++    }
++    float side = rect->w < rect->h ? rect->w : rect->h;
++    float pad = (SC_FRAME_BEZEL + SC_FRAME_BUTTON) * side;
++    float kw = (rect->w - 2 * pad) / rect->w;
++    float kh = (rect->h - 2 * pad) / rect->h;
++    float k = kw < kh ? kw : kh;
++    rect->x += rect->w * (1 - k) / 2;
++    rect->y += rect->h * (1 - k) / 2;
++    rect->w *= k;
++    rect->h *= k;
++}
++
++static inline void
++sc_frame_span(SDL_Renderer *renderer, float left, float right, float y,
++              Uint8 red, Uint8 green, Uint8 blue) {
++    float first = SDL_ceilf(left);
++    float last = SDL_floorf(right);
++    if (right - left <= 0) {
++        return;
++    }
++    SDL_FRect line = {first, y, last - first, 1};
++    SDL_SetRenderDrawColor(renderer, red, green, blue, 255);
++    if (line.w > 0) {
++        SDL_RenderFillRect(renderer, &line);
++    }
++    SDL_SetRenderDrawColor(renderer, red, green, blue,
++                           (Uint8) (255 * (first - left)));
++    SDL_FRect before = {first - 1, y, 1, 1};
++    SDL_RenderFillRect(renderer, &before);
++    SDL_SetRenderDrawColor(renderer, red, green, blue,
++                           (Uint8) (255 * (right - last)));
++    SDL_FRect after = {last, y, 1, 1};
++    SDL_RenderFillRect(renderer, &after);
++}
++
++// Fill the area between two rounded rectangles
++static inline void
++sc_frame_ring(SDL_Renderer *renderer, const SDL_FRect *outer,
++              float outer_radius, const SDL_FRect *inner, float inner_radius,
++              Uint8 red, Uint8 green, Uint8 blue) {
++    for (int i = 0; i < (int) (outer->h + 0.5f); ++i) {
++        float y = SDL_floorf(outer->y) + i;
++        float d = i + 0.5f;
++        float from_edge = d < outer->h - d ? d : outer->h - d;
++        float inset = sc_notch_inset(outer_radius, from_edge);
++        float left = outer->x + inset;
++        float right = outer->x + outer->w - inset;
++
++        float e = y + 0.5f - inner->y;
++        if (e <= 0 || e >= inner->h) {
++            sc_frame_span(renderer, left, right, y, red, green, blue);
++            continue;
++        }
++        float inner_edge = e < inner->h - e ? e : inner->h - e;
++        float in = sc_notch_inset(inner_radius, inner_edge);
++        sc_frame_span(renderer, left, inner->x + in, y, red, green, blue);
++        sc_frame_span(renderer, inner->x + inner->w - in, right, y,
++                      red, green, blue);
++    }
++}
++
++static inline SDL_FRect
++sc_frame_grow(const SDL_FRect *r, float by) {
++    return (SDL_FRect) {r->x - by, r->y - by, r->w + 2 * by, r->h + 2 * by};
++}
++
++// screen is where the picture is drawn
++static inline void
++sc_frame_render(SDL_Renderer *renderer, const SDL_FRect *screen,
++                unsigned rotation, bool mirror) {
++    if (!sc_frame_enabled()) {
++        return;
++    }
++
++    float side = screen->w < screen->h ? screen->w : screen->h;
++    float corner = SC_FRAME_CORNER * side;
++    SDL_FRect body = sc_frame_grow(screen, SC_FRAME_BEZEL * side);
++    SDL_FRect face = sc_frame_grow(screen, (SC_FRAME_BEZEL - SC_FRAME_RIM) * side);
++    float body_radius = corner + SC_FRAME_BEZEL * side;
++
++    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
++
++    // volume and power buttons, on the phone's right side
++    bool sideways = rotation % 2;
++    float frame_w = sideways ? screen->h : screen->w;
++    float frame_h = sideways ? screen->w : screen->h;
++    unsigned edge = frame_w > frame_h ? 3 : 0;
++    if (mirror && edge == 3) {
++        edge = 1;
++    }
++    unsigned right_side = (edge + rotation + 1) % 4;
++    float length = right_side % 2 ? body.h : body.w;
++    float depth = SC_FRAME_BUTTON * side;
++    // {position along the side from the phone's top, size}
++    const float buttons[][2] = {{0.20f, 0.13f}, {0.36f, 0.08f}};
++    for (size_t i = 0; i < 2; ++i) {
++        float start = buttons[i][0] * length;
++        float size = buttons[i][1] * length;
++        SDL_FRect b;
++        switch (right_side) {
++            case 0: // phone's right is at the top of the window
++                b = (SDL_FRect) {body.x + body.w - start - size,
++                                 body.y - depth, size, depth + 1};
++                break;
++            case 1:
++                b = (SDL_FRect) {body.x + body.w - 1, body.y + start,
++                                 depth + 1, size};
++                break;
++            case 2:
++                b = (SDL_FRect) {body.x + start, body.y + body.h - 1, size,
++                                 depth + 1};
++                break;
++            default:
++                b = (SDL_FRect) {body.x - depth, body.y + body.h - start - size,
++                                 depth + 1, size};
++                break;
++        }
++        SDL_SetRenderDrawColor(renderer, 92, 95, 104, 255);
++        SDL_RenderFillRect(renderer, &b);
++    }
++
++    // metal edge, then the black bezel, which also rounds the screen corners
++    sc_frame_ring(renderer, &body, body_radius, screen, corner, 108, 112, 122);
++    sc_frame_ring(renderer, &face, body_radius - SC_FRAME_RIM * side, screen,
++                  corner, 9, 9, 11);
 +
 +    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 +}

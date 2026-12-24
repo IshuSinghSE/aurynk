@@ -1243,6 +1243,18 @@ class SettingsWindow(Adw.PreferencesWindow):
         new_display.connect("notify::active", on_new_display_changed)
         control_group.add(new_display)
 
+        # Phone body drawn around the mirrored screen
+        phone_frame = Adw.SwitchRow()
+        phone_frame.set_title(_("Phone Frame"))
+        phone_frame.set_subtitle(_("Draw a phone body around the mirrored screen."))
+        phone_frame.set_active(self.settings.get("scrcpy", "phone_frame", False))
+
+        def on_phone_frame_changed(switch, _):
+            self.settings.set("scrcpy", "phone_frame", switch.get_active())
+
+        phone_frame.connect("notify::active", on_phone_frame_changed)
+        control_group.add(phone_frame)
+
         # Notch drawn over the mirror window
         notch_row_values = ["none", "punch-hole", "drop", "wide", "island"]
         notch_row_labels = [
