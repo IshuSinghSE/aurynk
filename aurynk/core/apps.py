@@ -58,8 +58,10 @@ def parse_helper_output(text):
 
 def helper_path():
     source = os.path.join(os.path.dirname(__file__), "..", "..", "data", "helper")
-    snap = os.environ.get("SNAP", "") + "/usr/share/aurynk/helper"
-    for folder in (source, snap, "/app/share/aurynk/helper", "/usr/share/aurynk/helper"):
+    # Snap and AppImage put /usr inside their own folder
+    roots = [os.environ.get(name) for name in ("SNAP", "APPDIR")]
+    folders = [source, *(f"{root}/usr/share/aurynk/helper" for root in roots if root)]
+    for folder in (*folders, "/app/share/aurynk/helper", "/usr/share/aurynk/helper"):
         path = os.path.join(folder, "app-icons.jar")
         if os.path.isfile(path):
             return os.path.normpath(path)

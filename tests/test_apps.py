@@ -77,6 +77,13 @@ class TestIcons(unittest.TestCase):
             self.assertEqual(len(apps.load_cache("192.168.1.4:40999")), 2)
             self.assertEqual(apps.load_cache("192.168.1.5:40001"), [])
 
+    def test_helper_is_found_inside_packages(self):
+        for variable in ("SNAP", "APPDIR"):
+            wanted = "/pkg/usr/share/aurynk/helper/app-icons.jar"
+            with mock.patch.dict(os.environ, {variable: "/pkg"}, clear=True):
+                with mock.patch.object(apps.os.path, "isfile", lambda p: p == wanted):
+                    self.assertEqual(apps.helper_path(), wanted, variable)
+
     def test_packaging_builds_the_helper(self):
         root = os.path.join(os.path.dirname(__file__), "..")
         for name in (
