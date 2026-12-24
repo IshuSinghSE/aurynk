@@ -14,8 +14,6 @@ from gi.repository import GdkPixbuf, Gtk
 
 try:
     import qrcode
-    from qrcode.image.styledpil import StyledPilImage
-    from qrcode.image.styles.moduledrawers.pil import CircleModuleDrawer
 except ImportError:
     qrcode = None
 
@@ -47,7 +45,7 @@ def create_qr_widget(data: str, size: int = 200) -> Gtk.Box:
         qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L)
         qr.add_data(data)
 
-        qr_image = qr.make_image(image_factory=StyledPilImage, module_drawer=CircleModuleDrawer())
+        qr_image = qr.make_image()
 
         # Convert to PNG bytes
         buf = io.BytesIO()

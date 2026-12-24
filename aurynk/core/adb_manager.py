@@ -172,7 +172,7 @@ class ADBController:
         discovered = {}
 
         def handle_found(address, service_type, port):
-            logger.info(f"QR discovery: {service_type} at {address}:{port}")
+            logger.debug(f"QR discovery: {service_type} at {address}:{port}")
             if not address:
                 return
             if address not in discovered:
@@ -196,8 +196,11 @@ class ADBController:
                     state_change is ServiceStateChange.Added
                     and service_type == expected_service_type
                 ):
+                    # The phone may still announce the pairing service of an older QR code
+                    if "pairing" in service_type and name != f"{network_name}.{service_type}":
+                        return
                     info = zeroconf.get_service_info(service_type, name)
-                    logger.info(f"QR discovery: saw {name}, resolved={info is not None}")
+                    logger.debug(f"QR discovery: saw {name}, resolved={info is not None}")
                     if info:
                         address = ".".join(map(str, info.addresses[0])) if info.addresses else None
                         port = info.port
