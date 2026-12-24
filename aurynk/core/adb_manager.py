@@ -4,6 +4,7 @@ import os
 import random
 import string
 import subprocess
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
@@ -250,7 +251,37 @@ class ADBController:
                                         pass
         except Exception as e:
             logger.debug(f"Could not query mDNS services: {e}")
+
+        # Some adb builds (e.g. Ubuntu 24.04) list no mDNS services: browse ourselves
+        port = self._find_connect_port(address, timeout)
+        if port:
+            return {"connect_port": port, "pair_port": None}
         return None
+
+    def _find_connect_port(self, address: str, timeout: float) -> Optional[int]:
+        """Return the wireless debugging connect port advertised by address, if any."""
+        service = "_adb-tls-connect._tcp.local."
+        found = threading.Event()
+        ports = []
+
+        def on_change(zeroconf, service_type, name, state_change, **kwargs):
+            if state_change is not ServiceStateChange.Added:
+                return
+            info = zeroconf.get_service_info(service_type, name)
+            if info and any(".".join(map(str, a)) == address for a in info.addresses):
+                ports.append(info.port)
+                found.set()
+
+        try:
+            zc = Zeroconf(ip_version=IPVersion.V4Only)
+            try:
+                ServiceBrowser(zc, service, handlers=[on_change])
+                found.wait(timeout)
+            finally:
+                zc.close()
+        except Exception as e:
+            logger.debug(f"Could not browse mDNS services: {e}")
+        return ports[0] if ports else None
 
     # ===== Device Information =====
 
