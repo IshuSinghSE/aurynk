@@ -7,7 +7,7 @@ from aurynk.i18n import _
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
 from aurynk.core.adb_manager import ADBController
 from aurynk.core.scrcpy_runner import ScrcpyManager
@@ -583,6 +583,8 @@ class AurynkWindow(Adw.ApplicationWindow):
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_vexpand(True)
         scrolled.set_hexpand(True)
+        # Never cut rows off at the side: the window stops shrinking at the rows' minimum width
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
         # Device list container
         self.device_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -1086,6 +1088,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         dev_name = device.get("name", _("Unknown Device"))
         name_label.set_markup(f'<span size="large" weight="bold">{dev_name}</span>')
         name_label.set_halign(Gtk.Align.START)
+        name_label.set_ellipsize(Pango.EllipsizeMode.END)
         info_box.append(name_label)
 
         # Device details (show for both USB and wireless)
@@ -1100,6 +1103,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         if details:
             details_label = Gtk.Label(label=" • ".join(details))
             details_label.set_halign(Gtk.Align.START)
+            details_label.set_ellipsize(Pango.EllipsizeMode.END)
             details_label.add_css_class("dim-label")
             info_box.append(details_label)
 
