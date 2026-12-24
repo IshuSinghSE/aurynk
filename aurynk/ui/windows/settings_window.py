@@ -7,12 +7,29 @@ gi.require_version("Adw", "1")
 
 from pathlib import Path
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, GLib, GObject, Gtk
 
 from aurynk.utils.logger import get_logger
 from aurynk.utils.settings import SettingsManager
 
 logger = get_logger(__name__)
+
+
+class TrayIconOption(GObject.Object):
+    __gtype_name__ = "TrayIconOption"
+
+    def __init__(self, label, icon_name):
+        super().__init__()
+        self._label = label
+        self._icon_name = icon_name
+
+    @GObject.Property(type=str)
+    def label(self):
+        return self._label
+
+    @GObject.Property(type=str)
+    def icon_name(self):
+        return self._icon_name
 
 
 class SettingsWindow(Adw.PreferencesWindow):
@@ -113,23 +130,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         general_group.add(notify_device)
 
         # Tray icon style with icon previews
-        from gi.repository import Gio, GObject
-
-        class TrayIconOption(GObject.Object):
-            __gtype_name__ = "TrayIconOption"
-
-            def __init__(self, label, icon_name):
-                super().__init__()
-                self._label = label
-                self._icon_name = icon_name
-
-            @GObject.Property(type=str)
-            def label(self):
-                return self._label
-
-            @GObject.Property(type=str)
-            def icon_name(self):
-                return self._icon_name
+        from gi.repository import Gio
 
         # Create model with icons
         tray_icon_model = Gio.ListStore.new(TrayIconOption)
