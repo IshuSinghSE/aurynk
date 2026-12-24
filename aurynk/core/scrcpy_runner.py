@@ -22,6 +22,22 @@ except ImportError:
 logger = get_logger("ScrcpyManager")
 
 
+def _device_args(settings):
+    """scrcpy options that control what happens on the device."""
+    args = []
+    if settings.get("scrcpy", "no_control", False):
+        # scrcpy refuses to start if these are requested without control
+        args.append("--no-control")
+    else:
+        if settings.get("scrcpy", "stay_awake", True):
+            args.append("--stay-awake")
+        if settings.get("scrcpy", "turn_screen_off", False):
+            args.append("--turn-screen-off")
+    if settings.get("scrcpy", "new_display", False):
+        args.append("--new-display")
+    return args
+
+
 def _orientation_args(rotation):
     """scrcpy options for the saved rotation (quarter turns counterclockwise)."""
     if rotation not in (1, 2, 3):
@@ -217,8 +233,7 @@ class ScrcpyManager:
             rotation = settings.get("scrcpy", "rotation", 0)
             cmd.extend(_orientation_args(rotation))
 
-            if settings.get("scrcpy", "stay_awake", True):
-                cmd.append("--stay-awake")
+            cmd.extend(_device_args(settings))
 
             # Audio/Video settings
             if not settings.get("scrcpy", "enable_audio", False):
@@ -302,13 +317,6 @@ class ScrcpyManager:
                 time.sleep(0.3)
             except Exception as e:
                 logger.warning(f"Failed to set show_touches via adb: {e}")
-
-            if settings.get("scrcpy", "turn_screen_off", False):
-                cmd.append("--turn-screen-off")
-
-            # Read-only mode
-            if settings.get("scrcpy", "no_control", False):
-                cmd.append("--no-control")
 
             # Gamepad mode
             gamepad_mode = settings.get("scrcpy", "gamepad_mode", "disabled")
@@ -639,8 +647,7 @@ class ScrcpyManager:
             rotation = settings.get("scrcpy", "rotation", 0)
             cmd.extend(_orientation_args(rotation))
 
-            if settings.get("scrcpy", "stay_awake", True):
-                cmd.append("--stay-awake")
+            cmd.extend(_device_args(settings))
 
             # Audio/Video settings
             if not settings.get("scrcpy", "enable_audio", False):
@@ -714,12 +721,6 @@ class ScrcpyManager:
                 time.sleep(0.3)
             except Exception as e:
                 logger.warning(f"Failed to set show_touches via adb: {e}")
-
-            if settings.get("scrcpy", "turn_screen_off", False):
-                cmd.append("--turn-screen-off")
-
-            if settings.get("scrcpy", "no_control", False):
-                cmd.append("--no-control")
 
             # Gamepad mode
             gamepad_mode = settings.get("scrcpy", "gamepad_mode", "disabled")

@@ -1236,6 +1236,20 @@ class SettingsWindow(Adw.PreferencesWindow):
         turn_screen_off.connect("notify::active", on_turn_screen_off_changed)
         control_group.add(turn_screen_off)
 
+        # Virtual Display
+        new_display = Adw.SwitchRow()
+        new_display.set_title(_("Virtual Display"))
+        new_display.set_subtitle(
+            _("Open a separate screen on the device instead of mirroring the current one.")
+        )
+        new_display.set_active(self.settings.get("scrcpy", "new_display", False))
+
+        def on_new_display_changed(switch, _):
+            self.settings.set("scrcpy", "new_display", switch.get_active())
+
+        new_display.connect("notify::active", on_new_display_changed)
+        control_group.add(new_display)
+
         # Read-only Mode
         readonly_mode = Adw.SwitchRow()
         readonly_mode.set_title(_("View-only Mode"))

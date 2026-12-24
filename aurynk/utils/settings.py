@@ -60,6 +60,7 @@ class SettingsManager:
             "max_fps": 0,
             "show_touches": False,
             "turn_screen_off": False,
+            "new_display": False,
             "no_control": False,
             "disable_screensaver": True,
             "record": False,
