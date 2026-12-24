@@ -1,3 +1,6 @@
+import base64
+import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -43,6 +46,39 @@ class TestAppList(unittest.TestCase):
         for arg in ("--new-display", "--start-app=com.miui.calculator", "--no-audio"):
             self.assertIn(arg, cmd)
         self.assertEqual(popen.call_args.kwargs["env"]["AURYNK_NOTCH"], "none")
+
+
+def _line(package, system, name, icon=b""):
+    fields = [package, system, base64.b64encode(name.encode()).decode()]
+    return "\t".join([*fields, base64.b64encode(icon).decode()]) + "\n"
+
+
+class TestIcons(unittest.TestCase):
+    OUTPUT = (
+        "some warning from the device\n"
+        + _line("com.android.camera", "1", "Camera", b"png1")
+        + _line("com.example.app", "0", "बैंक")
+        + "com.broken\t0\t!!!\t\n"
+    )
+
+    def test_parses_names_and_icons_installed_first(self):
+        found = apps.parse_helper_output(self.OUTPUT)
+        self.assertEqual(
+            found,
+            [
+                apps.App("बैंक", "com.example.app", False, b""),
+                apps.App("Camera", "com.android.camera", True, b"png1"),
+            ],
+        )
+
+    def test_cache_survives_a_new_wireless_port(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, XDG_CACHE_HOME=d):
+            apps.save_cache("192.168.1.4:40001", self.OUTPUT)
+            self.assertEqual(len(apps.load_cache("192.168.1.4:40999")), 2)
+            self.assertEqual(apps.load_cache("192.168.1.5:40001"), [])
+
+    def test_helper_is_in_the_repository(self):
+        self.assertTrue(os.path.isfile(apps.helper_path()))
 
 
 if __name__ == "__main__":

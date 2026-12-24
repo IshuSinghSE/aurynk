@@ -1,5 +1,6 @@
 """List the apps on a device and open one on its own virtual display."""
 
+import base64
 import os
 import re
 import shutil
@@ -21,6 +22,7 @@ class App(NamedTuple):
     name: str
     package: str
     system: bool
+    icon: bytes = b""  # PNG
 
 
 def parse_app_list(text):
@@ -30,6 +32,85 @@ def parse_app_list(text):
         for m in _APP_LINE.finditer(text)
     ]
     return sorted(found, key=lambda a: (a.system, a.name.casefold()))
+
+
+def parse_helper_output(text):
+    """Parse the output of the on-device helper (device-helper/AppIcons.java)."""
+    found = []
+    for line in text.splitlines():
+        fields = line.split("\t")
+        if len(fields) != 4:
+            continue
+        package, system, name, icon = fields
+        try:
+            found.append(
+                App(
+                    base64.b64decode(name, validate=True).decode(),
+                    package,
+                    system == "1",
+                    base64.b64decode(icon, validate=True),
+                )
+            )
+        except ValueError:
+            continue
+    return sorted(found, key=lambda a: (a.system, a.name.casefold()))
+
+
+def helper_path():
+    source = os.path.join(os.path.dirname(__file__), "..", "..", "data", "helper")
+    for folder in (source, "/app/share/aurynk/helper", "/usr/share/aurynk/helper"):
+        path = os.path.join(folder, "app-icons.jar")
+        if os.path.isfile(path):
+            return os.path.normpath(path)
+    return None
+
+
+def _cache_file(serial):
+    root = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+    # A wireless port changes between connections, the device does not
+    key = re.sub(r"[^\w.-]", "_", re.sub(r":\d+$", "", serial))
+    return os.path.join(root, "aurynk", f"apps-{key}.tsv")
+
+
+def load_cache(serial):
+    try:
+        with open(_cache_file(serial), encoding="utf-8") as f:
+            return parse_helper_output(f.read())
+    except OSError:
+        return []
+
+
+def save_cache(serial, output):
+    path = _cache_file(serial)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(output)
+    except OSError as e:
+        logger.warning(f"Could not cache the app list: {e}")
+
+
+def list_apps_with_icons(adb_path, serial):
+    """Run the helper on the device. Raises if it cannot."""
+    jar = helper_path()
+    if not jar:
+        raise RuntimeError("app icon helper is missing")
+    remote = "/data/local/tmp/aurynk-app-icons.jar"
+    adb = [adb_path, "-s", serial]
+    subprocess.run([*adb, "push", jar, remote], capture_output=True, timeout=20, check=True)
+    result = subprocess.run(
+        [*adb, "exec-out", f"CLASSPATH={remote} app_process / AppIcons 96 2>/dev/null"],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=True,
+    )
+    apps = parse_helper_output(result.stdout)
+    if not apps:
+        raise RuntimeError("the helper listed no apps")
+    save_cache(serial, result.stdout)
+    return apps
 
 
 def matches(app, query):

@@ -4,12 +4,14 @@ import threading
 
 import gi
 
+gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk, Pango
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from aurynk.core import apps
 from aurynk.i18n import _
+from aurynk.utils.adb_utils import get_adb_path
 from aurynk.utils.logger import get_logger
 from aurynk.utils.settings import SettingsManager
 
@@ -63,18 +65,30 @@ class AppPickerDialog(Adw.Window):
         threading.Thread(target=self._load, daemon=True).start()
 
     def _load(self):
+        # Show what was seen last time right away, then refresh from the device
+        cached = apps.load_cache(self.serial)
+        if cached:
+            GLib.idle_add(self._show, cached)
         try:
-            found = apps.list_apps(self.path, self.serial)
+            found = apps.list_apps_with_icons(get_adb_path(), self.serial)
         except Exception as e:
-            logger.error(f"Listing apps failed: {e}")
+            logger.warning(f"Could not read app icons: {e}")
             found = []
-        GLib.idle_add(self._show, found)
+            if not cached:
+                try:
+                    found = apps.list_apps(self.path, self.serial)  # names only
+                except Exception as error:
+                    logger.error(f"Listing apps failed: {error}")
+        if found != cached or not found:
+            GLib.idle_add(self._show, found)
 
     def _show(self, found):
         if not found:
             self.status.set_title(_("Could not load the apps"))
             self.status.set_description(_("Check that the device is unlocked and connected."))
             return False
+        while child := self.grid.get_first_child():
+            self.grid.remove(child)
         for app in found:
             self.grid.append(self._tile(app))
         self.stack.set_visible_child_name("apps")
@@ -83,7 +97,7 @@ class AppPickerDialog(Adw.Window):
 
     def _tile(self, app):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        content.append(Adw.Avatar(size=48, text=app.name, show_initials=True))
+        content.append(self._icon(app))
         label = Gtk.Label(label=app.name)
         label.set_ellipsize(Pango.EllipsizeMode.END)
         label.set_max_width_chars(12)
@@ -95,6 +109,17 @@ class AppPickerDialog(Adw.Window):
         button.app = app
         button.connect("clicked", lambda *_a: self._open(app))
         return button
+
+    def _icon(self, app):
+        if app.icon:
+            try:
+                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(app.icon))
+                image = Gtk.Image.new_from_paintable(texture)
+                image.set_pixel_size(48)
+                return image
+            except GLib.Error:
+                pass
+        return Adw.Avatar(size=48, text=app.name, show_initials=True)
 
     def _open_first_match(self, *_a):
         child = self.grid.get_first_child()

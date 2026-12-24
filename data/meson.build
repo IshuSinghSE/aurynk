@@ -42,6 +42,9 @@ foreach variant : tray_variants
   )
 endforeach
 
+# Helper run on the device to read app names and icons (see device-helper/)
+install_data('helper/app-icons.jar', install_dir: pkgdatadir / 'helper')
+
 # Compile GResource
 gnome = import('gnome')
 gresource = gnome.compile_resources(
