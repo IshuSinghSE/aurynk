@@ -8,12 +8,14 @@
  #include "options.h"
  #include "util/log.h"
  #include "util/sdl.h"
-@@ -350,6 +351,10 @@
+@@ -350,6 +351,12 @@
          LOGE("Could not render texture: %s", SDL_GetError());
      }
  
 +    if (!screen->is_icon_active) {
-+        sc_notch_render(renderer, &screen->rect);
++        sc_notch_render(renderer, &screen->rect,
++                        sc_orientation_get_rotation(screen->orientation),
++                        sc_orientation_is_mirror(screen->orientation));
 +    }
 +
  end:
@@ -21,8 +23,8 @@
  }
 --- /dev/null
 +++ b/app/src/notch.h
-@@ -0,0 +1,88 @@
-+// Aurynk: draw a simulated notch over the mirrored picture.
+@@ -0,0 +1,172 @@
++// Aurynk: draw a simulated notch and camera over the mirrored picture.
 +// Selected with the AURYNK_NOTCH environment variable.
 +#ifndef SC_NOTCH_H
 +#define SC_NOTCH_H
@@ -37,17 +39,51 @@
 +    // all relative to the short side of the picture
 +    float width;
 +    float height;
-+    float margin; // distance from the top edge
++    float margin; // distance from the edge
 +    float top_radius;
 +    float bottom_radius;
++    float lens;    // camera radius
++    float lens_x;  // camera offset from the center, towards the phone's right
++    float speaker; // earpiece slit width, 0 for none
 +};
 +
 +static const struct sc_notch sc_notches[] = {
-+    {"punch-hole", 0.060f, 0.060f, 0.028f, 0.030f, 0.030f},
-+    {"drop",       0.130f, 0.075f, 0.000f, 0.000f, 0.065f},
-+    {"wide",       0.500f, 0.075f, 0.000f, 0.000f, 0.045f},
-+    {"island",     0.310f, 0.090f, 0.028f, 0.045f, 0.045f},
++    {"punch-hole", 0.064f, 0.064f, 0.026f, 0.032f, 0.032f, 0.026f, 0.0f,  0.0f},
++    {"drop",       0.130f, 0.078f, 0.000f, 0.000f, 0.065f, 0.026f, 0.0f,  0.0f},
++    {"wide",       0.500f, 0.078f, 0.000f, 0.000f, 0.045f, 0.022f, 0.14f, 0.15f},
++    {"island",     0.310f, 0.092f, 0.026f, 0.046f, 0.046f, 0.024f, 0.09f, 0.0f},
 +};
++
++// A point on the phone's top edge: u goes right from its center, v goes down.
++// edge is where that side of the phone is on screen: 0 top, 1 right, 2 bottom,
++// 3 left
++struct sc_notch_frame {
++    SDL_Renderer *renderer;
++    SDL_FRect content;
++    unsigned edge;
++};
++
++static inline void
++sc_notch_fill(const struct sc_notch_frame *f, float u, float v, float w,
++              float h) {
++    const SDL_FRect *c = &f->content;
++    SDL_FRect r;
++    switch (f->edge) {
++        case 0:
++            r = (SDL_FRect) {c->x + c->w / 2 + u, c->y + v, w, h};
++            break;
++        case 1:
++            r = (SDL_FRect) {c->x + c->w - v - h, c->y + c->h / 2 + u, h, w};
++            break;
++        case 2:
++            r = (SDL_FRect) {c->x + c->w / 2 - u - w, c->y + c->h - v - h, w, h};
++            break;
++        default:
++            r = (SDL_FRect) {c->x + v, c->y + c->h / 2 - u - w, h, w};
++            break;
++    }
++    SDL_RenderFillRect(f->renderer, &r);
++}
 +
 +// Horizontal inset of a rounded corner at distance d from the flat edge
 +static inline float
@@ -59,10 +95,47 @@
 +    return radius - SDL_sqrtf(radius * radius - dy * dy);
 +}
 +
-+// content is where the picture is drawn; the notch goes at its top, or on its
-+// left side in landscape
++// A rounded rectangle centered on u, with smoothed side edges
 +static inline void
-+sc_notch_render(SDL_Renderer *renderer, const SDL_FRect *content) {
++sc_notch_shape(const struct sc_notch_frame *f, float u, float v, float w,
++               float h, float top_radius, float bottom_radius, Uint8 red,
++               Uint8 green, Uint8 blue, Uint8 alpha) {
++    for (int i = 0; i < (int) (h + 0.5f); ++i) {
++        float d = i + 0.5f;
++        float top = sc_notch_inset(top_radius, d);
++        float bottom = sc_notch_inset(bottom_radius, h - d);
++        float inset = top > bottom ? top : bottom;
++        float left = u - w / 2 + inset;
++        float right = u + w / 2 - inset;
++        float first = SDL_ceilf(left);
++        float last = SDL_floorf(right);
++        if (last < first) {
++            continue;
++        }
++
++        SDL_SetRenderDrawColor(f->renderer, red, green, blue, alpha);
++        sc_notch_fill(f, first, v + i, last - first, 1);
++        SDL_SetRenderDrawColor(f->renderer, red, green, blue,
++                               (Uint8) (alpha * (first - left)));
++        sc_notch_fill(f, first - 1, v + i, 1, 1);
++        SDL_SetRenderDrawColor(f->renderer, red, green, blue,
++                               (Uint8) (alpha * (right - last)));
++        sc_notch_fill(f, last, v + i, 1, 1);
++    }
++}
++
++static inline void
++sc_notch_circle(const struct sc_notch_frame *f, float u, float v, float radius,
++                Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha) {
++    sc_notch_shape(f, u, v - radius, 2 * radius, 2 * radius, radius, radius,
++                   red, green, blue, alpha);
++}
++
++// content is where the picture is drawn; rotation (clockwise quarter turns) and
++// mirror describe how scrcpy turned it
++static inline void
++sc_notch_render(SDL_Renderer *renderer, const SDL_FRect *content,
++                unsigned rotation, bool mirror) {
 +    const char *name = getenv("AURYNK_NOTCH");
 +    if (!name) {
 +        return;
@@ -78,35 +151,48 @@
 +        return;
 +    }
 +
-+    bool landscape = content->w > content->h;
-+    float side = landscape ? content->h : content->w;
-+    float width = notch->width * side;
-+    float height = notch->height * side;
-+    float margin = notch->margin * side;
-+
-+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-+    // one line per pixel of depth
-+    for (int i = 0; i < (int) height; ++i) {
-+        float d = i + 0.5f;
-+        float top = sc_notch_inset(notch->top_radius * side, d);
-+        float bottom = sc_notch_inset(notch->bottom_radius * side, height - d);
-+        float inset = top > bottom ? top : bottom;
-+        float length = width - 2 * inset;
-+
-+        SDL_FRect line;
-+        if (landscape) {
-+            line.x = content->x + margin + i;
-+            line.y = content->y + (content->h - width) / 2 + inset;
-+            line.w = 1;
-+            line.h = length;
-+        } else {
-+            line.x = content->x + (content->w - width) / 2 + inset;
-+            line.y = content->y + margin + i;
-+            line.w = length;
-+            line.h = 1;
-+        }
-+        SDL_RenderFillRect(renderer, &line);
++    // A landscape frame from the device has the phone's top on its left
++    bool sideways = rotation % 2;
++    float frame_w = sideways ? content->h : content->w;
++    float frame_h = sideways ? content->w : content->h;
++    unsigned edge = frame_w > frame_h ? 3 : 0;
++    if (mirror && edge == 3) {
++        edge = 1;
 +    }
++
++    struct sc_notch_frame f = {renderer, *content, (edge + rotation) % 4};
++    float side = content->w < content->h ? content->w : content->h;
++
++    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
++
++    float margin = notch->margin * side;
++    float height = notch->height * side;
++    sc_notch_shape(&f, 0, margin, notch->width * side, height,
++                   notch->top_radius * side, notch->bottom_radius * side,
++                   4, 4, 6, 255);
++
++    // earpiece
++    if (notch->speaker > 0) {
++        float slit = 0.012f * side;
++        sc_notch_shape(&f, -0.02f * side, margin + height / 2 - slit / 2,
++                       notch->speaker * side, slit, slit / 2, slit / 2,
++                       38, 40, 46, 255);
++    }
++
++    // camera: housing ring, glass, iris and two glints
++    float r = notch->lens * side;
++    float u = notch->lens_x * side;
++    float v = margin + height / 2;
++    sc_notch_circle(&f, u, v, r,         34, 36, 44, 255);
++    sc_notch_circle(&f, u, v, r * 0.80f,  9,  10, 16, 255);
++    sc_notch_circle(&f, u, v, r * 0.52f, 22,  36, 74, 255);
++    sc_notch_circle(&f, u, v, r * 0.28f,  8,  12, 30, 255);
++    sc_notch_circle(&f, u - r * 0.24f, v - r * 0.24f, r * 0.17f,
++                    150, 180, 235, 210);
++    sc_notch_circle(&f, u + r * 0.22f, v + r * 0.24f, r * 0.08f,
++                    120, 140, 200, 150);
++
++    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 +}
 +
 +#endif
