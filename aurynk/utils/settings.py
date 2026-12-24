@@ -62,6 +62,7 @@ class SettingsManager:
             "show_touches": False,
             "turn_screen_off": False,
             "new_display": False,
+            "new_display_app": "",
             "notch": "punch-hole",
             "phone_frame": False,
             "no_control": False,

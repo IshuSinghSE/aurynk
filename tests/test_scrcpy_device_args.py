@@ -27,6 +27,20 @@ class TestDeviceArgs(unittest.TestCase):
         settings = Settings(stay_awake=False, new_display=True)
         self.assertEqual(_device_args(settings), ["--new-display"])
 
+    def test_virtual_display_opens_the_chosen_app(self):
+        settings = Settings(stay_awake=False, new_display=True, new_display_app=" com.whatsapp ")
+        self.assertEqual(_device_args(settings), ["--new-display", "--start-app=com.whatsapp"])
+
+    def test_app_is_skipped_when_it_cannot_apply(self):
+        for values in (
+            {"new_display": False},
+            {"new_display": True, "no_control": True},
+            {"new_display": True, "new_display_app": "not a package"},
+        ):
+            values.setdefault("new_display_app", "com.whatsapp")
+            args = _device_args(Settings(**values))
+            self.assertFalse([a for a in args if a.startswith("--start-app")], values)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1243,6 +1243,17 @@ class SettingsWindow(Adw.PreferencesWindow):
         new_display.connect("notify::active", on_new_display_changed)
         control_group.add(new_display)
 
+        # App to open on the virtual display
+        new_display_app = Adw.EntryRow()
+        new_display_app.set_title(_("App on Virtual Display (e.g. com.whatsapp)"))
+        new_display_app.set_text(self.settings.get("scrcpy", "new_display_app", ""))
+
+        def on_new_display_app_changed(row):
+            self.settings.set("scrcpy", "new_display_app", row.get_text().strip())
+
+        new_display_app.connect("changed", on_new_display_app_changed)
+        control_group.add(new_display_app)
+
         # Phone body drawn around the mirrored screen
         phone_frame = Adw.SwitchRow()
         phone_frame.set_title(_("Phone Frame"))
