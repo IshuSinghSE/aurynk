@@ -1116,7 +1116,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         if is_usb:
             # USB devices are plugged in, but the phone may not have allowed this computer
             status_btn.set_sensitive(False)  # Disabled for USB
-            serial = device.get("adb_serial") or device.get("serial") or device.get("short_serial")
+            serial = self._usb_adb_serial(device)
             if self._update_usb_status(status_btn, serial):
                 # Recheck until allowed, or until the row is removed from the window
                 GLib.timeout_add_seconds(
@@ -1783,6 +1783,10 @@ class AurynkWindow(Adw.ApplicationWindow):
             return (False, "not_found")
         except Exception:
             return (False, "error")
+
+    def _usb_adb_serial(self, device) -> str:
+        """The serial adb knows a USB device by (udev's long "serial" is not it)."""
+        return device.get("adb_serial") or device.get("short_serial") or device.get("serial")
 
     def _update_usb_status(self, button, usb_serial: str) -> bool:
         """Show the USB device state. Returns True while it still needs checking."""
