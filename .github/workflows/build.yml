@@ -23,7 +23,7 @@ jobs:
     name: "Debian Package (amd64)"
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Resolve version
         run: |
@@ -53,7 +53,7 @@ jobs:
           debuild -us -uc -b
 
       - name: Upload Debian artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aurynk-deb
           path: aurynk_*.deb
@@ -62,7 +62,7 @@ jobs:
     name: "AppImage (amd64)"
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Resolve version
         run: |
@@ -134,7 +134,7 @@ jobs:
           ARCH=x86_64 ./appimagetool --no-appstream appdir aurynk-x86_64.AppImage
 
       - name: Upload AppImage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aurynk-appimage
           path: aurynk-x86_64.AppImage
@@ -143,7 +143,7 @@ jobs:
     name: "RPM Package (amd64)"
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Resolve version
         run: |
@@ -175,7 +175,7 @@ jobs:
           cp ~/rpmbuild/RPMS/x86_64/aurynk-*.rpm .
 
       - name: Upload RPM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aurynk-rpm
           path: aurynk-*.rpm
@@ -184,7 +184,7 @@ jobs:
     name: "Pacman Package (amd64)"
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Resolve version
         run: |
           if [ -z "$VERSION" ]; then
@@ -237,7 +237,7 @@ jobs:
           '
 
       - name: Upload Pacman artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aurynk-pacman
           path: aurynk-*.pkg.tar.zst
@@ -251,7 +251,7 @@ jobs:
       contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: artifacts
           merge-multiple: true
@@ -296,7 +296,7 @@ jobs:
           echo "_Generated with AI assistance_" >> release_notes.md
 
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: artifacts/*
           body_path: release_notes.md
