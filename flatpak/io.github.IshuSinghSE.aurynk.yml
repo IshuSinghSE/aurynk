@@ -75,6 +75,7 @@ modules:
         path: patches/intltool-perl5.26-regex-fixes.patch
 
   - name: adb
+    only-arches: [x86_64]
     buildsystem: simple
     build-commands:
       - install -D adb /app/bin/adb
@@ -82,6 +83,56 @@ modules:
       - type: archive
         url: https://dl.google.com/android/repository/platform-tools_r34.0.5-linux.zip
         sha256: 362f8f6218af0f4c61e5aaafb8e255a426c7a0ee00127dfab7371775081d3124
+
+  # adb for ARM: Google only ships x86_64 binaries, so build it from source
+  - name: abseil-cpp
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_CXX_STANDARD=20
+      - -DABSL_PROPAGATE_CXX_STD=ON
+    sources:
+      - type: git
+        url: https://github.com/abseil/abseil-cpp.git
+        tag: 20240722.1
+        commit: dd4c89bd657f1e247ce5111a5c89ffe6ccfd0c92
+
+  - name: protobuf
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_CXX_STANDARD=20
+      - -Dprotobuf_BUILD_TESTS=OFF
+      - -Dprotobuf_ABSL_PROVIDER=package
+    sources:
+      - type: git
+        url: https://github.com/protocolbuffers/protobuf.git
+        tag: v29.5
+        commit: f5de0a0495faa63b4186fc767324f8b9a7bf4fc4
+
+  - name: googletest
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    sources:
+      - type: git
+        url: https://github.com/google/googletest.git
+        tag: v1.15.2
+        commit: b514bdc898e2951020cbdca1304b75f5950d1f59
+
+  - name: android-tools
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DANDROID_TOOLS_USE_BUNDLED_FMT=ON
+    sources:
+      - type: archive
+        url: https://github.com/nmeum/android-tools/releases/download/37.0.1/android-tools-37.0.1.tar.xz
+        sha256: bf9647dd9cdfebf9540765c075c002b4a562bae911d226ef47be4db38a37cc03
 
   # Build Ayatana stack manually since CI clone skips submodules
   - name: libdbusmenu
@@ -162,6 +213,7 @@ modules:
 
   # scrcpy - use pre-built binary on x86_64
   - name: scrcpy
+    only-arches: [x86_64]
     buildsystem: simple
     build-commands:
       - install -Dm755 scrcpy /app/bin/scrcpy
@@ -174,6 +226,7 @@ modules:
 
   # scrcpy - build from source on non-x86_64
   - name: scrcpy-source
+    only-arches: [aarch64]
     buildsystem: meson
     config-opts:
       - -Dprebuilt_server=scrcpy-server
