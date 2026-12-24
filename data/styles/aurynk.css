@@ -1,5 +1,6 @@
 
-.image-button {
+/* Not for suggested/destructive buttons: their white icons need the background */
+.image-button:not(.suggested-action):not(.destructive-action) {
     background: transparent;
     border: none;
     box-shadow: none;

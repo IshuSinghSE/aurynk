@@ -432,7 +432,8 @@ pytest -W ignore::DeprecationWarning
 # Reset mocks between tests
 from unittest.mock import MagicMock, patch
 
-@patch('aurynk.core.adb_manager.subprocess.run')
+
+@patch("aurynk.core.adb_manager.subprocess.run")
 def test_something(mock_run):
     mock_run.reset_mock()  # Reset before test
     # ... test code ...
