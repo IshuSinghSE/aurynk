@@ -58,7 +58,7 @@ DESTDIR=%{buildroot} ninja -C builddir install
 %{_datadir}/applications/io.github.IshuSinghSE.aurynk.desktop
 %{_datadir}/metainfo/io.github.IshuSinghSE.aurynk.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/io.github.IshuSinghSE.aurynk*.png
-%{_datadir}/icons/hicolor/scalable/apps/io.github.IshuSinghSE.aurynk.svg
+%{_datadir}/icons/hicolor/scalable/apps/io.github.IshuSinghSE.aurynk*.svg
 %{_datadir}/aurynk/
 %{_datadir}/locale/*/LC_MESSAGES/aurynk.mo
 %license LICENSE

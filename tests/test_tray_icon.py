@@ -50,6 +50,11 @@ class TestTrayIcon(unittest.TestCase):
         loop = meson.split("foreach variant : tray_variants")[1].split("endforeach")[0]
         self.assertIn("'icons' / 'hicolor' / 'scalable' / 'apps'", loop)
 
+    def test_rpm_packages_the_theme_icons(self):
+        # rpmbuild fails on any installed file that %files does not list
+        spec = (ROOT / "rpmbuild" / "SPECS" / "aurynk.spec").read_text()
+        self.assertIn("icons/hicolor/scalable/apps/io.github.IshuSinghSE.aurynk*.svg", spec)
+
     def test_tray_icons_are_square(self):
         # Flatpak refuses to export an icon that is not square
         for icon in sorted((ROOT / "data" / "icons").glob(PREFIX + "*.svg")):
