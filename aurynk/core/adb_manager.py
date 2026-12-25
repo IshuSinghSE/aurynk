@@ -4,6 +4,8 @@ import os
 import random
 import string
 import subprocess
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
@@ -41,6 +43,9 @@ class ADBController:
     This class provides methods to pair, connect, and manage Android devices via ADB.
     It handles mDNS discovery, device information retrieval, and screenshot capture.
     """
+
+    # How often QR pairing asks the network again for the phone's pairing service
+    QR_REQUERY_SECONDS = 5
 
     def __init__(self):
         """Initialize the ADB controller."""
@@ -108,15 +113,22 @@ class ADBController:
         timeout = settings.get("adb", "connection_timeout", 10)
 
         for attempt in range(max_retries):
-            connect_cmd = [get_adb_path(), "connect", f"{address}:{connect_port}"]
-            connect_result = subprocess.run(
-                connect_cmd, capture_output=True, text=True, timeout=timeout
-            )
-            output = (connect_result.stdout + connect_result.stderr).lower()
+            # A phone can still announce an old port, so try every one it gave
+            others = getattr(self, "_announced_ports", {}).get(address, set()) - {connect_port}
+            for port in [connect_port, *sorted(others)]:
+                connect_cmd = [get_adb_path(), "connect", f"{address}:{port}"]
+                connect_result = subprocess.run(
+                    connect_cmd, capture_output=True, text=True, timeout=timeout
+                )
+                output = (connect_result.stdout + connect_result.stderr).lower()
 
-            if ("connected" in output or "already connected" in output) and "unable" not in output:
-                connected = True
-                log("✓ Connected successfully")
+                if "connected" in output and "unable" not in output:
+                    connected = True
+                    connect_port = port
+                    log("✓ Connected successfully")
+                    break
+
+            if connected:
                 break
 
             time.sleep(1)
@@ -165,8 +177,10 @@ class ADBController:
 
         # We'll collect discovered services by address
         discovered = {}
+        self._announced_ports = {}
 
         def handle_found(address, service_type, port):
+            logger.debug(f"QR discovery: {service_type} at {address}:{port}")
             if not address:
                 return
             if address not in discovered:
@@ -175,6 +189,7 @@ class ADBController:
                 discovered[address]["pair_port"] = port
             elif service_type == "_adb-tls-connect._tcp.local.":
                 discovered[address]["connect_port"] = port
+                self._announced_ports.setdefault(address, set()).add(port)
             # If both ports are found, call the callback
             if "pair_port" in discovered[address] and "connect_port" in discovered[address]:
                 pair_port = discovered[address]["pair_port"]
@@ -190,13 +205,19 @@ class ADBController:
                     state_change is ServiceStateChange.Added
                     and service_type == expected_service_type
                 ):
+                    # The phone may still announce the pairing service of an older QR code
+                    if "pairing" in service_type and name != f"{network_name}.{service_type}":
+                        return
                     info = zeroconf.get_service_info(service_type, name)
+                    logger.debug(f"QR discovery: saw {name}, resolved={info is not None}")
                     if info:
                         address = ".".join(map(str, info.addresses[0])) if info.addresses else None
                         port = info.port
                         handle_found(address, service_type, port)
 
             return on_service_state_change
+
+        logger.info(f"QR discovery: started, waiting for {network_name}")
 
         # Browse for both ADB pairing and connect services
         browser_pair = ServiceBrowser(
@@ -209,6 +230,30 @@ class ADBController:
             "_adb-tls-connect._tcp.local.",
             handlers=[make_handler("_adb-tls-connect._tcp.local.")],
         )
+
+        # Some networks (e.g. a VM bridged over Wi-Fi) miss the phone's announcement,
+        # so keep asking until the caller closes zeroconf.
+        def requery():
+            browsers = {
+                "_adb-tls-pairing._tcp.local.": browser_pair,
+                "_adb-tls-connect._tcp.local.": browser_connect,
+            }
+            while True:
+                time.sleep(self.QR_REQUERY_SECONDS)
+                if zeroconf.done:
+                    return
+                try:
+                    # pairing needs both, and either announcement can be missed
+                    for service_type, browser in list(browsers.items()):
+                        browser.cancel()
+                        browsers[service_type] = ServiceBrowser(
+                            zeroconf, service_type, handlers=[make_handler(service_type)]
+                        )
+                except Exception as e:
+                    logger.debug(f"Stopped asking for services: {e}")
+                    return
+
+        threading.Thread(target=requery, daemon=True).start()
 
         return zeroconf, (browser_pair, browser_connect)
 
@@ -250,7 +295,37 @@ class ADBController:
                                         pass
         except Exception as e:
             logger.debug(f"Could not query mDNS services: {e}")
+
+        # Some adb builds (e.g. Ubuntu 24.04) list no mDNS services: browse ourselves
+        port = self._find_connect_port(address, timeout)
+        if port:
+            return {"connect_port": port, "pair_port": None}
         return None
+
+    def _find_connect_port(self, address: str, timeout: float) -> Optional[int]:
+        """Return the wireless debugging connect port advertised by address, if any."""
+        service = "_adb-tls-connect._tcp.local."
+        found = threading.Event()
+        ports = []
+
+        def on_change(zeroconf, service_type, name, state_change, **kwargs):
+            if state_change is not ServiceStateChange.Added:
+                return
+            info = zeroconf.get_service_info(service_type, name)
+            if info and any(".".join(map(str, a)) == address for a in info.addresses):
+                ports.append(info.port)
+                found.set()
+
+        try:
+            zc = Zeroconf(ip_version=IPVersion.V4Only)
+            try:
+                ServiceBrowser(zc, service, handlers=[on_change])
+                found.wait(timeout)
+            finally:
+                zc.close()
+        except Exception as e:
+            logger.debug(f"Could not browse mDNS services: {e}")
+        return ports[0] if ports else None
 
     # ===== Device Information =====
 

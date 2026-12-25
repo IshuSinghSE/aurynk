@@ -11,9 +11,10 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
 
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from aurynk import __version__
+from aurynk.utils.release_notes import release_notes_markup
 
 _METAINFO_NAME = "io.github.IshuSinghSE.aurynk.metainfo.xml"
 
@@ -105,14 +106,7 @@ def _release_notes_xml_from_metainfo(version: str) -> str | None:
     if desc_el is None:
         return None
 
-    chunks: list[str] = []
-    for child in list(desc_el):
-        try:
-            chunks.append(ET.tostring(child, encoding="unicode", method="xml"))
-        except Exception:
-            continue
-    out = "".join(chunks).strip()
-    return out or None
+    return release_notes_markup(desc_el, GLib.get_language_names()) or None
 
 
 class AboutWindow:

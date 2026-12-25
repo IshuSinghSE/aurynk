@@ -208,6 +208,8 @@ class AurynkApp(Adw.Application):
         )
         self.tray_listener_thread.start()
 
+    def show_pair_dialog(self):
+        """Show the pairing dialog - called from tray icon."""
         # First, activate the app to show the window
         self.activate()
         # Then show the pairing dialog

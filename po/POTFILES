@@ -3,6 +3,7 @@ aurynk/ui/windows/settings_window.py
 aurynk/ui/windows/about_window.py
 aurynk/ui/windows/device_details.py
 aurynk/ui/dialogs/pairing_dialog.py
+aurynk/ui/dialogs/app_picker.py
 aurynk/ui/widgets/qr_view.py
 aurynk/services/tray_service.py
 aurynk/services/device_monitor.py

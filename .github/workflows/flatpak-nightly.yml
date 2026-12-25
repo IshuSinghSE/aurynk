@@ -12,23 +12,23 @@ jobs:
   build-repo:
     runs-on: ubuntu-latest
     container:
-      image: bilelmoussaoui/flatpak-github-actions:gnome-47
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       
       - name: Install dependencies
         run: |
-          dnf install -y git rsync
-          # Manually install the GNOME 49 SDK required by your manifest
+          apt-get update && apt-get install -y git rsync
+          # Manually install the GNOME 51 SDK required by your manifest
           flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install -y flathub org.gnome.Sdk//49 org.gnome.Platform//49
+          flatpak install -y flathub org.gnome.Sdk//51 org.gnome.Platform//51
 
       - name: Build Flatpak Repository
         run: |
           # Build into a local directory named 'repo'
-          flatpak-builder --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
+          flatpak-builder --install-deps-from=flathub --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
           
           # Generate static deltas for efficient updates
           flatpak build-update-repo --generate-static-deltas repo

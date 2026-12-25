@@ -58,7 +58,7 @@ You should now see the Aurynk window and can begin iterating on features or fixe
 - Meson ≥ 0.59 and Ninja (for packaged builds)
 - GLib and GTK4 development headers
 - `pip`, `ruff`, and `pytest`
-- Optional: Flatpak SDK/Platform `org.gnome.Platform//49` for sandbox testing
+- Optional: Flatpak SDK/Platform `org.gnome.Platform//51` for sandbox testing
 
 ## Repository Layout
 

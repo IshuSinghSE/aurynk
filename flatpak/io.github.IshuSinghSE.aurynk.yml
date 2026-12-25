@@ -1,7 +1,10 @@
 app-id: io.github.IshuSinghSE.aurynk
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
+sdk-extensions:
+  # Java, to build the app icon helper
+  - org.freedesktop.Sdk.Extension.openjdk21
 command: aurynk
 
 finish-args:
@@ -12,9 +15,13 @@ finish-args:
   - --socket=fallback-x11
   # Wayland access
   - --socket=wayland
+  # Play the phone audio while mirroring
+  - --socket=pulseaudio
   # Network access for ADB wireless
   - --share=network
   # D-Bus access for notifications and system tray
+  # Tray item name approved by Flathub (flathub issue 7)
+  - --own-name=org.freedesktop.StatusNotifierItem-2-1
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.ayatana.indicator.application
   # USB device access for ADB
@@ -73,6 +80,7 @@ modules:
         path: patches/intltool-perl5.26-regex-fixes.patch
 
   - name: adb
+    only-arches: [x86_64]
     buildsystem: simple
     build-commands:
       - install -D adb /app/bin/adb
@@ -80,6 +88,57 @@ modules:
       - type: archive
         url: https://dl.google.com/android/repository/platform-tools_r34.0.5-linux.zip
         sha256: 362f8f6218af0f4c61e5aaafb8e255a426c7a0ee00127dfab7371775081d3124
+
+  # adb for ARM: Google only ships x86_64 binaries, so build it from source
+  - name: abseil-cpp
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_CXX_STANDARD=20
+      - -DABSL_PROPAGATE_CXX_STD=ON
+    sources:
+      - type: git
+        url: https://github.com/abseil/abseil-cpp.git
+        tag: 20240722.1
+        commit: dd4c89bd657f1e247ce5111a5c89ffe6ccfd0c92
+
+  - name: protobuf
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_CXX_STANDARD=20
+      - -Dprotobuf_BUILD_TESTS=OFF
+      - -Dprotobuf_ABSL_PROVIDER=package
+    sources:
+      - type: git
+        url: https://github.com/protocolbuffers/protobuf.git
+        tag: v29.5
+        commit: f5de0a0495faa63b4186fc767324f8b9a7bf4fc4
+
+  - name: googletest
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    sources:
+      - type: git
+        url: https://github.com/google/googletest.git
+        tag: v1.15.2
+        commit: b514bdc898e2951020cbdca1304b75f5950d1f59
+
+  - name: android-tools
+    only-arches: [aarch64]
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DANDROID_TOOLS_USE_BUNDLED_FMT=ON
+    sources:
+      - type: archive
+        url: https://github.com/nmeum/android-tools/releases/download/37.0.1/android-tools-37.0.1.tar.xz
+        sha256: bf9647dd9cdfebf9540765c075c002b4a562bae911d226ef47be4db38a37cc03
 
   # Build Ayatana stack manually since CI clone skips submodules
   - name: libdbusmenu
@@ -158,34 +217,43 @@ modules:
         tag: "0.5.94"
         commit: 31e8bb083b307e1cc96af4874a94707727bd1e79
 
-  # scrcpy - use pre-built binary on x86_64
+  # scrcpy - built from source so the notch preview patch applies
   - name: scrcpy
-    buildsystem: simple
-    build-commands:
-      - install -Dm755 scrcpy /app/bin/scrcpy
-      - install -Dm644 scrcpy-server /app/share/scrcpy/scrcpy-server
-    sources:
-      - type: archive
-        url: https://github.com/Genymobile/scrcpy/releases/download/v3.3.3/scrcpy-linux-x86_64-v3.3.3.tar.gz
-        sha256: 9b30e813e8191329ba8025dc80cb0f198fb0a318960a3b5c15395cf675c9c638
-        strip-components: 1
-
-  # scrcpy - build from source on non-x86_64
-  - name: scrcpy-source
     buildsystem: meson
     config-opts:
       - -Dprebuilt_server=scrcpy-server
-      - -Dcompile_server=false
       - -Db_lto=true
       - -Dbuildtype=release
     sources:
       - type: archive
-        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v3.3.3.tar.gz
-        sha256: 87fcd360a6bb6ca070ffd217bd33b33fb808b0a1572b464da51dde3fd3f6f60e
+        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v5.2.tar.gz
+        sha256: c920f5d70b2eec242cf8f227e68ad01a8e75e2e7328ee579940d937986f2ff34
       - type: file
-        url: https://github.com/Genymobile/scrcpy/releases/download/v3.3.3/scrcpy-server-v3.3.3
-        sha256: 7e70323ba7f259649dd4acce97ac4fefbae8102b2c6d91e2e7be613fd5354be0
+        url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-server-v5.2
+        sha256: 24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56
         dest-filename: scrcpy-server
+      - type: patch
+        path: patches/scrcpy-notch.patch
+
+  # Runs on the Android device to read app names and icons
+  - name: app-icons-helper
+    buildsystem: simple
+    build-commands:
+      - . /usr/lib/sdk/openjdk21/enable.sh && ANDROID_JAR="$PWD/platform/android.jar"
+        D8="java -cp $PWD/r8.jar com.android.tools.r8.D8" sh build.sh /app/share/aurynk/helper/app-icons.jar
+    sources:
+      - type: file
+        path: ../device-helper/AppIcons.java
+      - type: file
+        path: ../device-helper/build.sh
+      - type: archive
+        url: https://dl.google.com/android/repository/platform-35_r02.zip
+        sha256: 0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0
+        dest: platform
+      - type: file
+        url: https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.13.25/r8-8.13.25.jar
+        sha256: 0d4f2f68c4fcbc9434eff122f41feb6fb1d98efd2faa530cec1abacab1cea03d
+        dest-filename: r8.jar
 
   # Build the local project directly
   - name: aurynk

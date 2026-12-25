@@ -7,12 +7,13 @@ from aurynk.i18n import _
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
 from aurynk.core.adb_manager import ADBController
 from aurynk.core.scrcpy_runner import ScrcpyManager
 from aurynk.models.device import Device
 from aurynk.services.usb_monitor import USBMonitor
+from aurynk.ui.dialogs.app_picker import AppPickerDialog
 from aurynk.ui.windows.about_window import AboutWindow
 from aurynk.ui.windows.settings_window import SettingsWindow
 from aurynk.ui.windows.shortcuts_window import show_shortcuts_window
@@ -142,6 +143,8 @@ class AurynkWindow(Adw.ApplicationWindow):
         self.set_title("Aurynk")
         self.set_icon_name("io.github.IshuSinghSE.aurynk")
         self.set_default_size(700, 520)
+        # Narrower than this, device names and details no longer fit beside the buttons
+        self.set_size_request(680, 400)
         # Store window position when hiding
         self._stored_position = None
         # Handle close-request to hide window instead of closing app
@@ -583,6 +586,8 @@ class AurynkWindow(Adw.ApplicationWindow):
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_vexpand(True)
         scrolled.set_hexpand(True)
+        # Never cut rows off at the side: the window stops shrinking at the rows' minimum width
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
         # Device list container
         self.device_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -1086,6 +1091,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         dev_name = device.get("name", _("Unknown Device"))
         name_label.set_markup(f'<span size="large" weight="bold">{dev_name}</span>')
         name_label.set_halign(Gtk.Align.START)
+        name_label.set_ellipsize(Pango.EllipsizeMode.END)
         info_box.append(name_label)
 
         # Device details (show for both USB and wireless)
@@ -1100,6 +1106,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         if details:
             details_label = Gtk.Label(label=" • ".join(details))
             details_label.set_halign(Gtk.Align.START)
+            details_label.set_ellipsize(Pango.EllipsizeMode.END)
             details_label.add_css_class("dim-label")
             info_box.append(details_label)
 
@@ -1114,10 +1121,17 @@ class AurynkWindow(Adw.ApplicationWindow):
         status_btn.set_valign(Gtk.Align.CENTER)
 
         if is_usb:
-            # USB devices are always "connected"
-            status_btn.set_label(_("Connected"))
+            # USB devices are plugged in, but the phone may not have allowed this computer
             status_btn.set_sensitive(False)  # Disabled for USB
-            status_btn.add_css_class("suggested-action")
+            serial = self._usb_adb_serial(device)
+            if self._update_usb_status(status_btn, serial):
+                # Recheck until allowed, or until the row is removed from the window
+                GLib.timeout_add_seconds(
+                    3,
+                    lambda button=status_btn, serial=serial: (
+                        button.get_root() is not None and self._update_usb_status(button, serial)
+                    ),
+                )
         else:
             # Wireless devices can connect/disconnect
             address = device.get("address")
@@ -1180,6 +1194,15 @@ class AurynkWindow(Adw.ApplicationWindow):
             mirror_btn.connect("clicked", self._on_mirror_clicked, device)
 
         status_box.append(mirror_btn)
+
+        # Open one of the device's apps in its own window
+        apps_btn = Gtk.Button()
+        apps_btn.set_icon_name("view-app-grid-symbolic")
+        apps_btn.set_tooltip_text(_("Open an app"))
+        apps_btn.set_valign(Gtk.Align.CENTER)
+        apps_btn.set_sensitive(mirror_btn.get_sensitive())
+        apps_btn.connect("clicked", self._on_apps_clicked, device, is_usb)
+        status_box.append(apps_btn)
 
         # Details button (same for both USB and wireless)
         details_btn = Gtk.Button()
@@ -1592,6 +1615,14 @@ class AurynkWindow(Adw.ApplicationWindow):
                             break
                     child = child.get_next_sibling()
 
+    def _on_apps_clicked(self, button, device, is_usb):
+        if is_usb:
+            serial = self._usb_adb_serial(device)
+        else:
+            serial = f"{device.get('address')}:{device.get('connect_port')}"
+        if serial:
+            AppPickerDialog(self, serial, device.get("name")).present()
+
     def _on_mirror_clicked(self, button, device):
         address = device.get("address")
         connect_port = device.get("connect_port")
@@ -1776,6 +1807,23 @@ class AurynkWindow(Adw.ApplicationWindow):
             return (False, "not_found")
         except Exception:
             return (False, "error")
+
+    def _usb_adb_serial(self, device) -> str:
+        """The serial adb knows a USB device by (udev's long "serial" is not it)."""
+        return device.get("adb_serial") or device.get("short_serial") or device.get("serial")
+
+    def _update_usb_status(self, button, usb_serial: str) -> bool:
+        """Show the USB device state. Returns True while it still needs checking."""
+        _is_authorized, state = self._check_usb_authorization(usb_serial)
+        # "not_found" means adb cannot see the phone: USB debugging is off
+        problem = {"unauthorized": _("Not authorized"), "not_found": _("Debugging off")}.get(state)
+        if problem:
+            button.set_label(problem)
+            button.remove_css_class("suggested-action")
+        else:
+            button.set_label(_("Connected"))
+            button.add_css_class("suggested-action")
+        return problem is not None
 
     def _show_usb_unauthorized_dialog(self, device_name: str):
         """Show dialog when USB device is not authorized."""
