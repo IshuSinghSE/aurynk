@@ -1,7 +1,6 @@
 """scrcpy interaction and management for Aurynk."""
 
 import os
-import re
 import shutil
 import subprocess
 import threading
@@ -45,12 +44,6 @@ def _device_args(settings):
             args.append("--stay-awake")
         if settings.get("scrcpy", "turn_screen_off", False):
             args.append("--turn-screen-off")
-    if settings.get("scrcpy", "new_display", False):
-        args.append("--new-display")
-        # A new display starts empty on many devices, so open something on it
-        app = settings.get("scrcpy", "new_display_app", "").strip()
-        if re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", app) and "--no-control" not in args:
-            args.append(f"--start-app={app}")
     return args
 
 

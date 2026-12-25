@@ -1229,31 +1229,6 @@ class SettingsWindow(Adw.PreferencesWindow):
         turn_screen_off.connect("notify::active", on_turn_screen_off_changed)
         control_group.add(turn_screen_off)
 
-        # Virtual Display
-        new_display = Adw.SwitchRow()
-        new_display.set_title(_("Virtual Display"))
-        new_display.set_subtitle(
-            _("Open a separate screen on the device instead of mirroring the current one.")
-        )
-        new_display.set_active(self.settings.get("scrcpy", "new_display", False))
-
-        def on_new_display_changed(switch, _):
-            self.settings.set("scrcpy", "new_display", switch.get_active())
-
-        new_display.connect("notify::active", on_new_display_changed)
-        control_group.add(new_display)
-
-        # App to open on the virtual display
-        new_display_app = Adw.EntryRow()
-        new_display_app.set_title(_("App on Virtual Display (e.g. com.whatsapp)"))
-        new_display_app.set_text(self.settings.get("scrcpy", "new_display_app", ""))
-
-        def on_new_display_app_changed(row):
-            self.settings.set("scrcpy", "new_display_app", row.get_text().strip())
-
-        new_display_app.connect("changed", on_new_display_app_changed)
-        control_group.add(new_display_app)
-
         # Phone body drawn around the mirrored screen
         phone_frame = Adw.SwitchRow()
         phone_frame.set_title(_("Phone Frame"))
