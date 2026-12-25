@@ -28,7 +28,8 @@ jobs:
       - name: Build Flatpak Repository
         run: |
           # Build into a local directory named 'repo'
-          flatpak-builder --install-deps-from=flathub --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
+          # rofiles-fuse does not work inside the GitHub container
+          flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
           
           # Generate static deltas for efficient updates
           flatpak build-update-repo --generate-static-deltas repo
