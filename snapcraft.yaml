@@ -140,13 +140,14 @@ parts:
       - -**/__pycache__
 
   # ---------------------------------------------------------
-  # PART 2: Scrcpy (Build from Source with Vendor Server)
+  # PART 2: Scrcpy (client from source, official prebuilt server)
   # ---------------------------------------------------------
   scrcpy:
     plugin: meson
     source: https://github.com/Genymobile/scrcpy/archive/refs/tags/v3.3.3.tar.gz
     source-type: tar
     build-packages:
+      - curl
       - meson
       - ninja-build
       - libsdl2-dev
@@ -166,8 +167,9 @@ parts:
       - libavdevice60
       - libswresample4
     override-build: |
-      # Copy server to current directory (build root) to avoid path issues
-      cp $SNAPCRAFT_PROJECT_DIR/vendor/scrcpy/scrcpy-server .
+      # The official server, which must be the same release as the client above
+      curl -fsSL -o scrcpy-server https://github.com/Genymobile/scrcpy/releases/download/v3.3.3/scrcpy-server-v3.3.3
+      echo "7e70323ba7f259649dd4acce97ac4fefbae8102b2c6d91e2e7be613fd5354be0  scrcpy-server" | sha256sum -c -
 
       # Clean previous build
       rm -rf builddir
