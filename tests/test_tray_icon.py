@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "io.github.IshuSinghSE.aurynk.tray"
@@ -48,6 +49,15 @@ class TestTrayIcon(unittest.TestCase):
         meson = (ROOT / "data" / "meson.build").read_text()
         loop = meson.split("foreach variant : tray_variants")[1].split("endforeach")[0]
         self.assertIn("'icons' / 'hicolor' / 'scalable' / 'apps'", loop)
+
+    def test_tray_icons_are_square(self):
+        # Flatpak refuses to export an icon that is not square
+        for icon in sorted((ROOT / "data" / "icons").glob(PREFIX + "*.svg")):
+            svg = ElementTree.parse(icon).getroot()
+            box = svg.get("viewBox").split()
+            with self.subTest(icon=icon.name):
+                self.assertEqual(svg.get("width"), svg.get("height"))
+                self.assertEqual(box[2], box[3])
 
 
 if __name__ == "__main__":
