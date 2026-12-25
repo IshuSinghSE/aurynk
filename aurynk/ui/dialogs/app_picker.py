@@ -54,8 +54,13 @@ class AppPickerDialog(Adw.Window):
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroller.set_child(self.grid)
 
-        self.status = Adw.StatusPage(title=_("Loading apps…"), vexpand=True)
+        spinner = Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        spinner.set_size_request(48, 48)
+        spinner.update_property([Gtk.AccessibleProperty.LABEL], [_("Loading apps…")])
+
+        self.status = Adw.StatusPage(vexpand=True)
         self.stack = Gtk.Stack(vexpand=True)
+        self.stack.add_named(spinner, "loading")
         self.stack.add_named(self.status, "status")
         self.stack.add_named(scroller, "apps")
         box.append(self.stack)
@@ -86,6 +91,7 @@ class AppPickerDialog(Adw.Window):
         if not found:
             self.status.set_title(_("Could not load the apps"))
             self.status.set_description(_("Check that the device is unlocked and connected."))
+            self.stack.set_visible_child_name("status")
             return False
         while child := self.grid.get_first_child():
             self.grid.remove(child)
