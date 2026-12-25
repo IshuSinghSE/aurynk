@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from aurynk.core import scrcpy_runner
@@ -22,6 +23,10 @@ class TestPhoneFrame(unittest.TestCase):
         env = self.launch_env(phone_frame=True, notch="none")
         self.assertEqual((env["AURYNK_FRAME"], env["AURYNK_NOTCH"]), ("1", "none"))
 
+
+    def test_window_around_the_frame_is_solid(self):
+        patch = Path(__file__).parents[1] / "flatpak/patches/scrcpy-notch.patch"
+        self.assertNotIn("SDL_WINDOW_TRANSPARENT", patch.read_text())
 
 if __name__ == "__main__":
     unittest.main()

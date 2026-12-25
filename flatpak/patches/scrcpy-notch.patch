@@ -40,8 +40,8 @@
      }
  
 +    if (sc_frame_enabled()) {
-+        // see-through around the phone body
-+        window_flags |= SDL_WINDOW_TRANSPARENT;
++        // solid dark grey around the phone body
++        screen->bg.r = screen->bg.g = screen->bg.b = 36;
 +    }
 +
      // The window will be positioned and sized on first video frame
