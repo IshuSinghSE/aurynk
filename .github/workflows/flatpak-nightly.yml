@@ -20,7 +20,6 @@ jobs:
       
       - name: Install dependencies
         run: |
-          apt-get update && apt-get install -y git rsync
           # Manually install the GNOME 51 SDK required by your manifest
           flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install -y flathub org.gnome.Sdk//51 org.gnome.Platform//51
@@ -28,7 +27,8 @@ jobs:
       - name: Build Flatpak Repository
         run: |
           # Build into a local directory named 'repo'
-          flatpak-builder --install-deps-from=flathub --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
+          # rofiles-fuse does not work inside the GitHub container
+          flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --repo=repo --force-clean build-dir flatpak/io.github.IshuSinghSE.aurynk.yml
           
           # Generate static deltas for efficient updates
           flatpak build-update-repo --generate-static-deltas repo
@@ -36,6 +36,23 @@ jobs:
       - name: Add Index Page Nightly
         run: |
           curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/scripts/refs/heads/master/nightly.html -o repo/index.html
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nightly-repo
+          path: repo
+
+  # A separate job: publishing needs rsync, which the build container lacks
+  deploy:
+    needs: build-repo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-repo
+          path: repo
 
       - name: Deploy to GitHub Pages (Nightly Subfolder)
         uses: JamesIves/github-pages-deploy-action@v4
