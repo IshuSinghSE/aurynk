@@ -225,20 +225,23 @@ class ADBController:
         # Some networks (e.g. a VM bridged over Wi-Fi) miss the phone's announcement,
         # so keep asking until the caller closes zeroconf.
         def requery():
-            browser = browser_pair
+            browsers = {
+                "_adb-tls-pairing._tcp.local.": browser_pair,
+                "_adb-tls-connect._tcp.local.": browser_connect,
+            }
             while True:
                 time.sleep(self.QR_REQUERY_SECONDS)
                 if zeroconf.done:
                     return
                 try:
-                    browser.cancel()
-                    browser = ServiceBrowser(
-                        zeroconf,
-                        "_adb-tls-pairing._tcp.local.",
-                        handlers=[make_handler("_adb-tls-pairing._tcp.local.")],
-                    )
+                    # pairing needs both, and either announcement can be missed
+                    for service_type, browser in list(browsers.items()):
+                        browser.cancel()
+                        browsers[service_type] = ServiceBrowser(
+                            zeroconf, service_type, handlers=[make_handler(service_type)]
+                        )
                 except Exception as e:
-                    logger.debug(f"Stopped asking for pairing service: {e}")
+                    logger.debug(f"Stopped asking for services: {e}")
                     return
 
         threading.Thread(target=requery, daemon=True).start()
