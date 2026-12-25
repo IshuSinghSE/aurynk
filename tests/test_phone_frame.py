@@ -27,6 +27,8 @@ class TestPhoneFrame(unittest.TestCase):
         patch = Path(__file__).parents[1] / "flatpak/patches/scrcpy-notch.patch"
         text = patch.read_text()
         self.assertIn("SDL_WINDOW_TRANSPARENT", text)
+        # any colour in clear pixels shows as a milky wash on Wayland
+        self.assertIn("screen->bg.r = screen->bg.g = screen->bg.b = 0;", text)
         self.assertIn("sc_frame_fit(&screen->rect, gap)", text)
 
 

@@ -36,18 +36,20 @@
      }
  
  end:
-@@ -618,6 +633,11 @@
-         height = params->window_height;
+@@ -616,6 +631,13 @@
      }
- 
+     if (params->window_height) {
+         height = params->window_height;
++    }
++
 +    if (sc_frame_enabled()) {
 +        // see-through around the phone body
 +        window_flags |= SDL_WINDOW_TRANSPARENT;
-+    }
-+
++        // the compositor adds any colour left in clear pixels, so use none
++        screen->bg.r = screen->bg.g = screen->bg.b = 0;
+     }
+ 
      // The window will be positioned and sized on first video frame
-     screen->window =
-         sc_sdl_create_window(title, x, y, width, height, window_flags);
 --- /dev/null
 +++ b/app/src/notch.h
 @@ -0,0 +1,330 @@
