@@ -286,13 +286,7 @@ sudo pacman -S scrcpy
 
 **Building scrcpy from source** (optional, for latest features):
 
-```bash
-cd vendor/scrcpy
-meson setup build --buildtype=release --strip -Db_lto=true
-cd build
-ninja
-sudo ninja install
-```
+Follow scrcpy's own [build guide for Linux](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md).
 
 ### ADB (Android Debug Bridge)
 
