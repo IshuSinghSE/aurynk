@@ -42,6 +42,12 @@ foreach variant : tray_variants
   )
 endforeach
 
+# Helper run on the device to read app names and icons (see device-helper/)
+# Built by device-helper/build.sh; Flatpak builds it in its own module
+if import('fs').exists('helper/app-icons.jar')
+  install_data('helper/app-icons.jar', install_dir: pkgdatadir / 'helper')
+endif
+
 # Compile GResource
 gnome = import('gnome')
 gresource = gnome.compile_resources(

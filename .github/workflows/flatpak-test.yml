@@ -16,16 +16,10 @@ jobs:
   flatpak:
     runs-on: ubuntu-latest
     container:
-      image: bilelmoussaoui/flatpak-github-actions:gnome-47
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install build deps
-        run: |
-          dnf install -y git rsync
-          flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install -y flathub org.gnome.Sdk//49 org.gnome.Platform//49
+      - uses: actions/checkout@v5
 
       - name: Build Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
@@ -35,7 +29,7 @@ jobs:
           cache-key: flatpak-builder-${{ github.sha }}
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aurynk-flatpak
           path: aurynk.flatpak
@@ -45,10 +39,10 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
@@ -66,16 +60,19 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment with Install Command
-        uses: thollander/actions-comment-pull-request@v2
-        with:
-          comment_tag: flatpak_build
-          message: |
-            ### ✅ Flatpak Build Ready
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --edit-last --create-if-none --body-file - <<EOF
+          ### ✅ Flatpak Build Ready
 
-            To test this pull request, run the following command in your terminal:
+          To test this pull request, run the following command in your terminal:
 
-            ```bash
-            curl -L "https://nightly.link/${{ github.repository }}/actions/runs/${{ github.run_id }}/aurynk-flatpak.zip" -o app.zip && unzip -o app.zip && flatpak install --user --reinstall -y aurynk.flatpak && rm app.zip aurynk.flatpak
-            ```
+          \`\`\`bash
+          curl -L "https://nightly.link/$GH_REPO/actions/runs/$GITHUB_RUN_ID/aurynk-flatpak.zip" -o app.zip && unzip -o app.zip && flatpak install --user --reinstall -y aurynk.flatpak && rm app.zip aurynk.flatpak
+          \`\`\`
 
-            _Built from commit ${{ github.sha }}_
+          _Built from commit ${GITHUB_SHA}_
+          EOF

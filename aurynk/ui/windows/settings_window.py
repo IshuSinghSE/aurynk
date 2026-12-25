@@ -1179,19 +1179,12 @@ class SettingsWindow(Adw.PreferencesWindow):
             self.settings.set("scrcpy", "show_touches", switch.get_active())
             # Immediately update device setting via adb
             try:
-                import subprocess
-
                 adb_path = self.settings.get("adb", "adb_path", None)
                 if not adb_path:
                     adb_path = "adb"
-                value = "1" if switch.get_active() else "0"
-                import logging
+                from aurynk.utils.adb_utils import set_show_touches
 
-                logging.info(f"Using adb path: {adb_path} for show_touches toggle")
-                subprocess.run(
-                    [adb_path, "shell", "settings", "put", "system", "show_touches", value],
-                    check=False,
-                )
+                set_show_touches(adb_path, switch.get_active())
             except Exception as e:
                 import logging
 
@@ -1235,6 +1228,42 @@ class SettingsWindow(Adw.PreferencesWindow):
 
         turn_screen_off.connect("notify::active", on_turn_screen_off_changed)
         control_group.add(turn_screen_off)
+
+        # Phone body drawn around the mirrored screen
+        phone_frame = Adw.SwitchRow()
+        phone_frame.set_title(_("Phone Frame"))
+        phone_frame.set_subtitle(_("Draw a phone body around the mirrored screen."))
+        phone_frame.set_active(self.settings.get("scrcpy", "phone_frame", False))
+
+        def on_phone_frame_changed(switch, _):
+            self.settings.set("scrcpy", "phone_frame", switch.get_active())
+
+        phone_frame.connect("notify::active", on_phone_frame_changed)
+        control_group.add(phone_frame)
+
+        # Notch drawn over the mirror window
+        notch_row_values = ["none", "punch-hole", "drop", "wide", "island"]
+        notch_row_labels = [
+            _("None"),
+            _("Punch-hole"),
+            _("Drop notch"),
+            _("Wide notch"),
+            _("Dynamic Island"),
+        ]
+        notch_row = Adw.ComboRow()
+        notch_row.set_title(_("Notch Preview"))
+        notch_row.set_subtitle(_("Drawn over the mirror window; apps are not affected."))
+        notch_row.set_model(Gtk.StringList.new(notch_row_labels))
+        current = self.settings.get("scrcpy", "notch", "punch-hole")
+        notch_row.set_selected(
+            notch_row_values.index(current) if current in notch_row_values else 0
+        )
+
+        def on_notch_row_changed(row, _):
+            self.settings.set("scrcpy", "notch", notch_row_values[row.get_selected()])
+
+        notch_row.connect("notify::selected", on_notch_row_changed)
+        control_group.add(notch_row)
 
         # Read-only Mode
         readonly_mode = Adw.SwitchRow()

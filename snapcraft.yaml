@@ -79,6 +79,10 @@ parts:
       # Dev headers belong ONLY in build-packages
       - libgirepository1.0-dev
       - libcairo2-dev
+      # To build the app icon helper
+      - default-jdk-headless
+      - curl
+      - unzip
     python-packages:
       - zeroconf
       - qrcode
@@ -109,6 +113,15 @@ parts:
 
     override-build: |
       craftctl default
+      # App icon helper, run on the Android device
+      tools=$(mktemp -d)
+      curl -fsSL -o $tools/platform.zip https://dl.google.com/android/repository/platform-35_r02.zip
+      curl -fsSL -o $tools/r8.jar https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.13.25/r8-8.13.25.jar
+      printf '%s  %s\n' 0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0 $tools/platform.zip 0d4f2f68c4fcbc9434eff122f41feb6fb1d98efd2faa530cec1abacab1cea03d $tools/r8.jar | sha256sum -c -
+      unzip -q $tools/platform.zip android-35/android.jar -d $tools
+      ANDROID_JAR=$tools/android-35/android.jar D8="java -cp $tools/r8.jar com.android.tools.r8.D8" \
+        sh device-helper/build.sh $SNAPCRAFT_PART_INSTALL/usr/share/aurynk/helper/app-icons.jar
+      rm -rf $tools
       # Install metadata manually to /usr/share
       install -D -m644 data/io.github.IshuSinghSE.aurynk.metainfo.xml $SNAPCRAFT_PART_INSTALL/usr/share/metainfo/io.github.IshuSinghSE.aurynk.metainfo.xml
       # Install tray helper script in proper location

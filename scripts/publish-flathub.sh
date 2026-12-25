@@ -43,6 +43,14 @@ wget -q -O /tmp/aurynk.tar.gz "$TARBALL_URL"
 SHA256=$(sha256sum /tmp/aurynk.tar.gz | awk '{print $1}')
 echo "✅ SHA256: $SHA256"
 
+# The manifest refers to this patch, so it has to travel with it
+mkdir -p "$(dirname "$MANIFEST_DEST")/patches"
+cp "$(dirname "$MANIFEST_SRC")/patches/scrcpy-notch.patch" "$(dirname "$MANIFEST_DEST")/patches/"
+
+# The icon helper is built from these two files
+mkdir -p "$(dirname "$MANIFEST_DEST")/device-helper"
+cp device-helper/AppIcons.java device-helper/build.sh "$(dirname "$MANIFEST_DEST")/device-helper/"
+
 # 2. Perform the transformation
 echo "🔄 Transforming manifest..."
 
@@ -80,12 +88,14 @@ scrcpy_block = [
     '      - -Dbuildtype=release\n',
     '    sources:\n',
     '      - type: archive\n',
-    '        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v3.3.3.tar.gz\n',
-    '        sha256: 87fcd360a6bb6ca070ffd217bd33b33fb808b0a1572b464da51dde3fd3f6f60e\n',
+    '        url: https://github.com/Genymobile/scrcpy/archive/refs/tags/v5.2.tar.gz\n',
+    '        sha256: c920f5d70b2eec242cf8f227e68ad01a8e75e2e7328ee579940d937986f2ff34\n',
     '      - type: file\n',
-    '        url: https://github.com/Genymobile/scrcpy/releases/download/v3.3.3/scrcpy-server-v3.3.3\n',
-    '        sha256: 7e70323ba7f259649dd4acce97ac4fefbae8102b2c6d91e2e7be613fd5354be0\n',
+    '        url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-server-v5.2\n',
+    '        sha256: 24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56\n',
     '        dest-filename: scrcpy-server\n',
+    '      - type: patch\n',
+    '        path: patches/scrcpy-notch.patch\n',
     '\n'
 ]
 aurynk_block = [
@@ -167,5 +177,6 @@ with open(dest_file, 'w') as f:
     f.writelines(output)
 "
 
+sed "s|path: ../device-helper/|path: device-helper/|" "$MANIFEST_DEST" > "$MANIFEST_DEST.tmp" && mv "$MANIFEST_DEST.tmp" "$MANIFEST_DEST"
 echo "✅ Manifest created at $MANIFEST_DEST"
 echo "   Now go to $FLATHUB_DIR, commit, and push!"

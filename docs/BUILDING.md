@@ -163,7 +163,7 @@ sudo pacman -S flatpak flatpak-builder    # Arch
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Install GNOME SDK/Platform
-flatpak install --user flathub org.gnome.Platform//47 org.gnome.Sdk//47
+flatpak install --user flathub org.gnome.Platform//51 org.gnome.Sdk//51
 ```
 
 #### Build and Install
@@ -368,7 +368,7 @@ pip install -e ".[dev]"
 **Platform/SDK not found:**
 ```bash
 # Install required runtime
-flatpak install flathub org.gnome.Platform//47 org.gnome.Sdk//47
+flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51
 ```
 
 **Build cache issues:**

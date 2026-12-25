@@ -22,6 +22,38 @@ except ImportError:
 logger = get_logger("ScrcpyManager")
 
 
+# Drawn over the mirror window by our patched scrcpy (ignored by an unpatched one)
+NOTCH_PRESETS = ("punch-hole", "drop", "wide", "island")
+
+
+def _launch_scrcpy(cmd, env, settings):
+    """Start scrcpy with the chosen notch preview and phone frame."""
+    env["AURYNK_NOTCH"] = settings.get("scrcpy", "notch", "punch-hole")
+    env["AURYNK_FRAME"] = "1" if settings.get("scrcpy", "phone_frame", False) else "0"
+    return subprocess.Popen(cmd, env=env)
+
+
+def _device_args(settings):
+    """scrcpy options that control what happens on the device."""
+    args = []
+    if settings.get("scrcpy", "no_control", False):
+        # scrcpy refuses to start if these are requested without control
+        args.append("--no-control")
+    else:
+        if settings.get("scrcpy", "stay_awake", True):
+            args.append("--stay-awake")
+        if settings.get("scrcpy", "turn_screen_off", False):
+            args.append("--turn-screen-off")
+    return args
+
+
+def _orientation_args(rotation):
+    """scrcpy options for the saved rotation (quarter turns counterclockwise)."""
+    if rotation not in (1, 2, 3):
+        return []
+    return ["--display-orientation", str(360 - 90 * rotation)]
+
+
 class ScrcpyManager:
     """
     Handles scrcpy process management for device mirroring.
@@ -208,11 +240,9 @@ class ScrcpyManager:
                 cmd.extend(["--max-size", str(max_size)])
 
             rotation = settings.get("scrcpy", "rotation", 0)
-            if rotation > 0:
-                cmd.extend(["--rotation", str(rotation)])
+            cmd.extend(_orientation_args(rotation))
 
-            if settings.get("scrcpy", "stay_awake", True):
-                cmd.append("--stay-awake")
+            cmd.extend(_device_args(settings))
 
             # Audio/Video settings
             if not settings.get("scrcpy", "enable_audio", False):
@@ -297,13 +327,6 @@ class ScrcpyManager:
             except Exception as e:
                 logger.warning(f"Failed to set show_touches via adb: {e}")
 
-            if settings.get("scrcpy", "turn_screen_off", False):
-                cmd.append("--turn-screen-off")
-
-            # Read-only mode
-            if settings.get("scrcpy", "no_control", False):
-                cmd.append("--no-control")
-
             # Gamepad mode
             gamepad_mode = settings.get("scrcpy", "gamepad_mode", "disabled")
             if gamepad_mode == "uhid":
@@ -313,7 +336,7 @@ class ScrcpyManager:
 
             logger.info(f"Starting scrcpy with command: {' '.join(cmd)}")
 
-            proc = subprocess.Popen(cmd, env=env)
+            proc = _launch_scrcpy(cmd, env, settings)
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started
@@ -631,11 +654,9 @@ class ScrcpyManager:
                 cmd.extend(["--max-size", str(max_size)])
 
             rotation = settings.get("scrcpy", "rotation", 0)
-            if rotation > 0:
-                cmd.extend(["--rotation", str(rotation)])
+            cmd.extend(_orientation_args(rotation))
 
-            if settings.get("scrcpy", "stay_awake", True):
-                cmd.append("--stay-awake")
+            cmd.extend(_device_args(settings))
 
             # Audio/Video settings
             if not settings.get("scrcpy", "enable_audio", False):
@@ -710,12 +731,6 @@ class ScrcpyManager:
             except Exception as e:
                 logger.warning(f"Failed to set show_touches via adb: {e}")
 
-            if settings.get("scrcpy", "turn_screen_off", False):
-                cmd.append("--turn-screen-off")
-
-            if settings.get("scrcpy", "no_control", False):
-                cmd.append("--no-control")
-
             # Gamepad mode
             gamepad_mode = settings.get("scrcpy", "gamepad_mode", "disabled")
             if gamepad_mode == "uhid":
@@ -725,7 +740,7 @@ class ScrcpyManager:
 
             logger.info(f"Starting USB scrcpy with command: {' '.join(cmd)}")
 
-            proc = subprocess.Popen(cmd, env=env)
+            proc = _launch_scrcpy(cmd, env, settings)
             self.processes[serial] = proc
 
             # Send notification to device that mirroring started

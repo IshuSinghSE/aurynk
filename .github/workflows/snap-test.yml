@@ -16,7 +16,7 @@ jobs:
   snap-build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     - name: Build Snap
       uses: snapcore/action-build@v1
@@ -25,7 +25,7 @@ jobs:
         snapcraft-args: --use-lxd
 
     - name: Upload Snap Artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: aurynk-snap
         path: ${{ steps.build.outputs.snap }}

@@ -113,15 +113,22 @@ class ADBController:
         timeout = settings.get("adb", "connection_timeout", 10)
 
         for attempt in range(max_retries):
-            connect_cmd = [get_adb_path(), "connect", f"{address}:{connect_port}"]
-            connect_result = subprocess.run(
-                connect_cmd, capture_output=True, text=True, timeout=timeout
-            )
-            output = (connect_result.stdout + connect_result.stderr).lower()
+            # A phone can still announce an old port, so try every one it gave
+            others = getattr(self, "_announced_ports", {}).get(address, set()) - {connect_port}
+            for port in [connect_port, *sorted(others)]:
+                connect_cmd = [get_adb_path(), "connect", f"{address}:{port}"]
+                connect_result = subprocess.run(
+                    connect_cmd, capture_output=True, text=True, timeout=timeout
+                )
+                output = (connect_result.stdout + connect_result.stderr).lower()
 
-            if ("connected" in output or "already connected" in output) and "unable" not in output:
-                connected = True
-                log("✓ Connected successfully")
+                if "connected" in output and "unable" not in output:
+                    connected = True
+                    connect_port = port
+                    log("✓ Connected successfully")
+                    break
+
+            if connected:
                 break
 
             time.sleep(1)
@@ -170,6 +177,7 @@ class ADBController:
 
         # We'll collect discovered services by address
         discovered = {}
+        self._announced_ports = {}
 
         def handle_found(address, service_type, port):
             logger.debug(f"QR discovery: {service_type} at {address}:{port}")
@@ -181,6 +189,7 @@ class ADBController:
                 discovered[address]["pair_port"] = port
             elif service_type == "_adb-tls-connect._tcp.local.":
                 discovered[address]["connect_port"] = port
+                self._announced_ports.setdefault(address, set()).add(port)
             # If both ports are found, call the callback
             if "pair_port" in discovered[address] and "connect_port" in discovered[address]:
                 pair_port = discovered[address]["pair_port"]
@@ -225,20 +234,23 @@ class ADBController:
         # Some networks (e.g. a VM bridged over Wi-Fi) miss the phone's announcement,
         # so keep asking until the caller closes zeroconf.
         def requery():
-            browser = browser_pair
+            browsers = {
+                "_adb-tls-pairing._tcp.local.": browser_pair,
+                "_adb-tls-connect._tcp.local.": browser_connect,
+            }
             while True:
                 time.sleep(self.QR_REQUERY_SECONDS)
                 if zeroconf.done:
                     return
                 try:
-                    browser.cancel()
-                    browser = ServiceBrowser(
-                        zeroconf,
-                        "_adb-tls-pairing._tcp.local.",
-                        handlers=[make_handler("_adb-tls-pairing._tcp.local.")],
-                    )
+                    # pairing needs both, and either announcement can be missed
+                    for service_type, browser in list(browsers.items()):
+                        browser.cancel()
+                        browsers[service_type] = ServiceBrowser(
+                            zeroconf, service_type, handlers=[make_handler(service_type)]
+                        )
                 except Exception as e:
-                    logger.debug(f"Stopped asking for pairing service: {e}")
+                    logger.debug(f"Stopped asking for services: {e}")
                     return
 
         threading.Thread(target=requery, daemon=True).start()

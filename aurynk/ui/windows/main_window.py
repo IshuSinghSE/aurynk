@@ -13,6 +13,7 @@ from aurynk.core.adb_manager import ADBController
 from aurynk.core.scrcpy_runner import ScrcpyManager
 from aurynk.models.device import Device
 from aurynk.services.usb_monitor import USBMonitor
+from aurynk.ui.dialogs.app_picker import AppPickerDialog
 from aurynk.ui.windows.about_window import AboutWindow
 from aurynk.ui.windows.settings_window import SettingsWindow
 from aurynk.ui.windows.shortcuts_window import show_shortcuts_window
@@ -1194,6 +1195,15 @@ class AurynkWindow(Adw.ApplicationWindow):
 
         status_box.append(mirror_btn)
 
+        # Open one of the device's apps in its own window
+        apps_btn = Gtk.Button()
+        apps_btn.set_icon_name("view-app-grid-symbolic")
+        apps_btn.set_tooltip_text(_("Open an app"))
+        apps_btn.set_valign(Gtk.Align.CENTER)
+        apps_btn.set_sensitive(mirror_btn.get_sensitive())
+        apps_btn.connect("clicked", self._on_apps_clicked, device, is_usb)
+        status_box.append(apps_btn)
+
         # Details button (same for both USB and wireless)
         details_btn = Gtk.Button()
         details_btn.set_icon_name("preferences-system-details-symbolic")
@@ -1604,6 +1614,14 @@ class AurynkWindow(Adw.ApplicationWindow):
                                 mirror_btn.add_css_class("suggested-action")
                             break
                     child = child.get_next_sibling()
+
+    def _on_apps_clicked(self, button, device, is_usb):
+        if is_usb:
+            serial = self._usb_adb_serial(device)
+        else:
+            serial = f"{device.get('address')}:{device.get('connect_port')}"
+        if serial:
+            AppPickerDialog(self, serial, device.get("name")).present()
 
     def _on_mirror_clicked(self, button, device):
         address = device.get("address")
