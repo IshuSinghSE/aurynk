@@ -23,9 +23,11 @@ class TestPhoneFrame(unittest.TestCase):
         env = self.launch_env(phone_frame=True, notch="none")
         self.assertEqual((env["AURYNK_FRAME"], env["AURYNK_NOTCH"]), ("1", "none"))
 
-    def test_window_around_the_frame_is_solid(self):
+    def test_phone_hangs_under_the_title_bar_in_a_clear_window(self):
         patch = Path(__file__).parents[1] / "flatpak/patches/scrcpy-notch.patch"
-        self.assertNotIn("SDL_WINDOW_TRANSPARENT", patch.read_text())
+        text = patch.read_text()
+        self.assertIn("SDL_WINDOW_TRANSPARENT", text)
+        self.assertIn("sc_frame_fit(&screen->rect, gap)", text)
 
 
 if __name__ == "__main__":

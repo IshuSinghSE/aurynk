@@ -8,21 +8,24 @@
  #include "options.h"
  #include "util/log.h"
  #include "util/sdl.h"
-@@ -274,6 +275,10 @@
+@@ -274,6 +275,11 @@
      compute_content_rect(window_size, screen->content_size,
                           screen->is_icon_active, screen->render_fit,
                           &screen->rect);
 +    if (!screen->is_icon_active) {
 +        // clicks are mapped through the same rectangle, so they stay accurate
-+        sc_frame_fit(&screen->rect);
++        float gap = 8 * SDL_GetWindowPixelDensity(screen->window);
++        sc_frame_fit(&screen->rect, gap);
 +    }
  }
  
  // render the texture to the renderer
-@@ -350,6 +355,15 @@
-         LOGE("Could not render texture: %s", SDL_GetError());
-     }
+@@ -348,6 +354,15 @@
  
+     if (!ok) {
+         LOGE("Could not render texture: %s", SDL_GetError());
++    }
++
 +    if (!screen->is_icon_active) {
 +        sc_frame_render(renderer, &screen->rect,
 +                        sc_orientation_get_rotation(screen->orientation),
@@ -30,18 +33,16 @@
 +        sc_notch_render(renderer, &screen->rect,
 +                        sc_orientation_get_rotation(screen->orientation),
 +                        sc_orientation_is_mirror(screen->orientation));
-+    }
-+
+     }
+ 
  end:
-     sc_sdl_render_present(renderer);
- }
-@@ -618,6 +632,11 @@
+@@ -618,6 +633,11 @@
          height = params->window_height;
      }
  
 +    if (sc_frame_enabled()) {
-+        // solid dark grey around the phone body
-+        screen->bg.r = screen->bg.g = screen->bg.b = 36;
++        // see-through around the phone body
++        window_flags |= SDL_WINDOW_TRANSPARENT;
 +    }
 +
      // The window will be positioned and sized on first video frame
@@ -49,7 +50,7 @@
          sc_sdl_create_window(title, x, y, width, height, window_flags);
 --- /dev/null
 +++ b/app/src/notch.h
-@@ -0,0 +1,319 @@
+@@ -0,0 +1,321 @@
 +// Aurynk: draw a simulated notch and camera over the mirrored picture.
 +// Selected with the AURYNK_NOTCH environment variable.
 +#ifndef SC_NOTCH_H
@@ -234,19 +235,21 @@
 +    return value && !strcmp(value, "1");
 +}
 +
-+// Shrink the picture, keeping its shape, so the frame fits around it
++// Shrink the picture, keeping its shape, so the frame fits around it, and hang
++// the phone gap pixels below the top of the window
 +static inline void
-+sc_frame_fit(SDL_FRect *rect) {
++sc_frame_fit(SDL_FRect *rect, float gap) {
 +    if (!sc_frame_enabled()) {
 +        return;
 +    }
 +    float side = rect->w < rect->h ? rect->w : rect->h;
-+    float pad = (SC_FRAME_BEZEL + SC_FRAME_BUTTON) * side;
-+    float kw = (rect->w - 2 * pad) / rect->w;
-+    float kh = (rect->h - 2 * pad) / rect->h;
++    float bezel = SC_FRAME_BEZEL * side;
++    float button = SC_FRAME_BUTTON * side;
++    float kw = (rect->w - 2 * (bezel + button)) / rect->w;
++    float kh = (rect->h - 2 * bezel - button - gap) / rect->h;
 +    float k = kw < kh ? kw : kh;
 +    rect->x += rect->w * (1 - k) / 2;
-+    rect->y += rect->h * (1 - k) / 2;
++    rect->y = gap + SC_FRAME_BEZEL * side * k;
 +    rect->w *= k;
 +    rect->h *= k;
 +}
