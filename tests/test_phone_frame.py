@@ -29,7 +29,8 @@ class TestPhoneFrame(unittest.TestCase):
         self.assertIn("SDL_WINDOW_TRANSPARENT", text)
         # any colour in clear pixels shows as a milky wash on Wayland
         self.assertIn("screen->bg.r = screen->bg.g = screen->bg.b = 0;", text)
-        self.assertIn("sc_frame_fit(&screen->rect, gap)", text)
+        # the window is shaped to the phone, leaving nothing above or below it
+        self.assertEqual(text.count("content_size = get_framed_size(content_size);"), 2)
 
 
 if __name__ == "__main__":

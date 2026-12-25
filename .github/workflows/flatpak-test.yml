@@ -21,12 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install build deps
-        run: |
-          dnf install -y git rsync
-          flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install -y flathub org.gnome.Sdk//51 org.gnome.Platform//51
-
       - name: Build Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:

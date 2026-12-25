@@ -8,19 +8,47 @@
  #include "options.h"
  #include "util/log.h"
  #include "util/sdl.h"
-@@ -274,6 +275,11 @@
+@@ -14,8 +15,19 @@
+ 
+ #define DOWNCAST(SINK) container_of(SINK, struct sc_screen, frame_sink)
+ 
++static struct sc_size
++get_framed_size(struct sc_size size) {
++    float w = size.width;
++    float h = size.height;
++    sc_frame_outer(&w, &h);
++    size.width = MIN(w + 0.5f, 0xFFFF);
++    size.height = MIN(h + 0.5f, 0xFFFF);
++    return size;
++}
++
+ static void
+ set_aspect_ratio(struct sc_screen *screen, struct sc_size content_size) {
++    content_size = get_framed_size(content_size);
+     assert(content_size.width && content_size.height);
+ 
+     if (screen->window_aspect_ratio_lock) {
+@@ -110,6 +122,8 @@
+         // avoid division by 0
+         return current_size;
+     }
++
++    content_size = get_framed_size(content_size);
+ 
+     struct sc_size window_size;
+ 
+@@ -274,6 +288,10 @@
      compute_content_rect(window_size, screen->content_size,
                           screen->is_icon_active, screen->render_fit,
                           &screen->rect);
 +    if (!screen->is_icon_active) {
 +        // clicks are mapped through the same rectangle, so they stay accurate
-+        float gap = 8 * SDL_GetWindowPixelDensity(screen->window);
-+        sc_frame_fit(&screen->rect, gap);
++        sc_frame_fit(&screen->rect, window_size.width, window_size.height);
 +    }
  }
  
  // render the texture to the renderer
-@@ -348,6 +354,15 @@
+@@ -348,6 +366,15 @@
  
      if (!ok) {
          LOGE("Could not render texture: %s", SDL_GetError());
@@ -36,23 +64,23 @@
      }
  
  end:
-@@ -616,6 +631,13 @@
-     }
-     if (params->window_height) {
+@@ -618,6 +645,13 @@
          height = params->window_height;
-+    }
-+
+     }
+ 
 +    if (sc_frame_enabled()) {
 +        // see-through around the phone body
 +        window_flags |= SDL_WINDOW_TRANSPARENT;
 +        // the compositor adds any colour left in clear pixels, so use none
 +        screen->bg.r = screen->bg.g = screen->bg.b = 0;
-     }
- 
++    }
++
      // The window will be positioned and sized on first video frame
+     screen->window =
+         sc_sdl_create_window(title, x, y, width, height, window_flags);
 --- /dev/null
 +++ b/app/src/notch.h
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,344 @@
 +// Aurynk: draw a simulated notch and camera over the mirrored picture.
 +// Selected with the AURYNK_NOTCH environment variable.
 +#ifndef SC_NOTCH_H
@@ -237,30 +265,44 @@
 +    return value && !strcmp(value, "1");
 +}
 +
-+// Shrink the picture, keeping its shape, so the frame fits around it, and hang
-+// the phone gap pixels below the top of the window
++// Grow a picture size to the size of the whole phone, buttons included
 +static inline void
-+sc_frame_fit(SDL_FRect *rect, float gap) {
-+    if (!sc_frame_enabled()) {
++sc_frame_outer(float *w, float *h) {
++    if (!sc_frame_enabled() || *w <= 0 || *h <= 0) {
 +        return;
 +    }
-+    float side = rect->w < rect->h ? rect->w : rect->h;
-+    float bezel = SC_FRAME_BEZEL * side;
-+    float button = SC_FRAME_BUTTON * side;
-+    float kw = (rect->w - 2 * (bezel + button)) / rect->w;
-+    float kh = (rect->h - 2 * bezel - button - gap) / rect->h;
++    bool portrait = *h >= *w;
++    float side = portrait ? *w : *h;
++    float bezel = 2 * SC_FRAME_BEZEL * side;
++    float buttons = 2 * SC_FRAME_BUTTON * side;
++    *w += bezel + (portrait ? buttons : 0);
++    *h += bezel + (portrait ? 0 : buttons);
++}
++
++// Place the picture so the phone fills the window and touches its top, right
++// under the title bar. rect only gives the shape of the picture
++static inline void
++sc_frame_fit(SDL_FRect *rect, float window_w, float window_h) {
++    if (!sc_frame_enabled() || rect->w <= 0 || rect->h <= 0) {
++        return;
++    }
++    float w = rect->w;
++    float h = rect->h;
++    sc_frame_outer(&w, &h);
++    float kw = window_w / w;
++    float kh = window_h / h;
 +    float k = kw < kh ? kw : kh;
-+    rect->x += rect->w * (1 - k) / 2;
-+    rect->y = gap + SC_FRAME_BEZEL * side * k;
-+    rect->w *= k;
-+    rect->h *= k;
++    bool portrait = rect->h >= rect->w;
++    float side = (portrait ? rect->w : rect->h) * k;
++    float top = (SC_FRAME_BEZEL + (portrait ? 0 : SC_FRAME_BUTTON)) * side;
++    float width = rect->w * k;
++    float height = rect->h * k;
++    float x = (window_w - width) / 2;
 +    // whole pixels, so the bezel meets the picture without seams
-+    float right = SDL_roundf(rect->x + rect->w);
-+    float bottom = SDL_roundf(rect->y + rect->h);
-+    rect->x = SDL_roundf(rect->x);
-+    rect->y = SDL_roundf(rect->y);
-+    rect->w = right - rect->x;
-+    rect->h = bottom - rect->y;
++    rect->x = SDL_roundf(x);
++    rect->y = SDL_roundf(top);
++    rect->w = SDL_roundf(x + width) - rect->x;
++    rect->h = SDL_roundf(top + height) - rect->y;
 +}
 +
 +static inline void
