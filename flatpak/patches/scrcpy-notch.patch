@@ -50,7 +50,7 @@
          sc_sdl_create_window(title, x, y, width, height, window_flags);
 --- /dev/null
 +++ b/app/src/notch.h
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,330 @@
 +// Aurynk: draw a simulated notch and camera over the mirrored picture.
 +// Selected with the AURYNK_NOTCH environment variable.
 +#ifndef SC_NOTCH_H
@@ -252,6 +252,13 @@
 +    rect->y = gap + SC_FRAME_BEZEL * side * k;
 +    rect->w *= k;
 +    rect->h *= k;
++    // whole pixels, so the bezel meets the picture without seams
++    float right = SDL_roundf(rect->x + rect->w);
++    float bottom = SDL_roundf(rect->y + rect->h);
++    rect->x = SDL_roundf(rect->x);
++    rect->y = SDL_roundf(rect->y);
++    rect->w = right - rect->x;
++    rect->h = bottom - rect->y;
 +}
 +
 +static inline void
@@ -364,8 +371,10 @@
 +    }
 +
 +    // metal edge, then the black bezel, which also rounds the screen corners
-+    sc_frame_ring(renderer, &body, body_radius, screen, corner, 108, 112, 122);
-+    sc_frame_ring(renderer, &face, body_radius - SC_FRAME_RIM * side, screen,
++    // the bezel overlaps the picture by a pixel to leave no gap
++    SDL_FRect hole = sc_frame_grow(screen, -1);
++    sc_frame_ring(renderer, &body, body_radius, &hole, corner, 108, 112, 122);
++    sc_frame_ring(renderer, &face, body_radius - SC_FRAME_RIM * side, &hole,
 +                  corner, 9, 9, 11);
 +
 +    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
