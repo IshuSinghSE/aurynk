@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-25
+
+Open phone apps in their own windows, ARM64 support, and many pairing and interface fixes.
+
+### 🚀 New Features
+- App grid with real icons and search: open any app on a virtual display.
+- ARM64 (aarch64) Flatpak.
+- Notch preview (punch-hole, drop, wide, Dynamic Island) and an optional phone frame.
+- Debian, AppImage, RPM and Pacman packages.
+- Turkish translation.
+
+### 🔧 Improvements
+- Updated to scrcpy 5.2 and the GNOME 51 runtime.
+- Application settings are included in the debug info.
+
+### 🐛 Bug Fixes
+- Fixed QR pairing stalling or failing to connect.
+- Fixed wireless connection when adb lists no mDNS services.
+- Fixed Preferences not reopening, and Pair New Device in the tray menu.
+- Fixed audio output in the Flatpak.
+- Fixed clipped device rows and hidden buttons in device details.
+- USB devices now show when debugging is off or the computer is not authorized.
+- Fixed view-only mode, show touches with several devices, and safer saving of settings.
+
 ## [1.3.1] - 2026-05-04
 
 Added keyboard shortcuts, screenshots, minor bug fixes.

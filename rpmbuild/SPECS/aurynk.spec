@@ -1,5 +1,5 @@
 Name:           aurynk
-Version:        1.3.1
+Version:        1.4.0
 Release:        1%{?dist}
 Summary:        Android Device Manager for Linux
 License:        GPL-3.0-or-later
@@ -58,12 +58,15 @@ DESTDIR=%{buildroot} ninja -C builddir install
 %{_datadir}/applications/io.github.IshuSinghSE.aurynk.desktop
 %{_datadir}/metainfo/io.github.IshuSinghSE.aurynk.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/io.github.IshuSinghSE.aurynk*.png
-%{_datadir}/icons/hicolor/scalable/apps/io.github.IshuSinghSE.aurynk.svg
+%{_datadir}/icons/hicolor/scalable/apps/io.github.IshuSinghSE.aurynk*.svg
 %{_datadir}/aurynk/
 %{_datadir}/locale/*/LC_MESSAGES/aurynk.mo
 %license LICENSE
 %doc README.md CHANGELOG.md
 
 %changelog
+* Fri Dec 25 2026 IshuSinghSE <ishu.111636@yahoo.com> - 1.4.0-1
+- Update to 1.4.0
+
 * Mon Jul 29 2024 IshuSinghSE <ishu.111636@yahoo.com> - 1.3.1-1
 - Initial RPM package release

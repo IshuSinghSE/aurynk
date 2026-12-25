@@ -40,6 +40,11 @@ foreach variant : tray_variants
     'icons/' + variant,
     install_dir: pkgdatadir / 'icons'
   )
+  # In the icon theme too, so Flatpak exports them to the desktop
+  install_data(
+    'icons/' + variant,
+    install_dir: datadir / 'icons' / 'hicolor' / 'scalable' / 'apps'
+  )
 endforeach
 
 # Helper run on the device to read app names and icons (see device-helper/)

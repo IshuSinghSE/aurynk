@@ -70,6 +70,34 @@
   <content_rating type="oars-1.1" />
   <translation type="gettext">io.github.IshuSinghSE.aurynk</translation>
   <releases>
+    <release version="1.4.0" date="2026-12-25">
+      <description>
+        <p>Open phone apps in their own windows, ARM64 support, and many pairing and interface fixes.</p>
+        <p>🚀 New Features</p>
+        <ul>
+          <li>App grid with real icons and search: open any app on a virtual display.</li>
+          <li>ARM64 (aarch64) Flatpak.</li>
+          <li>Notch preview (punch-hole, drop, wide, Dynamic Island) and an optional phone frame.</li>
+          <li>Debian, AppImage, RPM and Pacman packages.</li>
+          <li>Turkish translation.</li>
+        </ul>
+        <p>🔧 Improvements</p>
+        <ul>
+          <li>Updated to scrcpy 5.2 and the GNOME 51 runtime.</li>
+          <li>Application settings are included in the debug info.</li>
+        </ul>
+        <p>🐛 Bug Fixes</p>
+        <ul>
+          <li>Fixed QR pairing stalling or failing to connect.</li>
+          <li>Fixed wireless connection when adb lists no mDNS services.</li>
+          <li>Fixed Preferences not reopening, and Pair New Device in the tray menu.</li>
+          <li>Fixed audio output in the Flatpak.</li>
+          <li>Fixed clipped device rows and hidden buttons in device details.</li>
+          <li>USB devices now show when debugging is off or the computer is not authorized.</li>
+          <li>Fixed view-only mode, show touches with several devices, and safer saving of settings.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.1" date="2026-05-04">
       <description>
         <p>Added keyboard shortcuts, screenshots, minor bug fixes.</p>

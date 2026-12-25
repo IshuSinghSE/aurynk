@@ -1,3 +1,22 @@
+aurynk (1.4.0) noble; urgency=medium
+  Open phone apps in their own windows, ARM64 support, and many pairing and interface fixes.
+  * App grid with real icons and search: open any app on a virtual display.
+  * ARM64 (aarch64) Flatpak.
+  * Notch preview (punch-hole, drop, wide, Dynamic Island) and an optional phone frame.
+  * Debian, AppImage, RPM and Pacman packages.
+  * Turkish translation.
+  * Updated to scrcpy 5.2 and the GNOME 51 runtime.
+  * Application settings are included in the debug info.
+  * Fixed QR pairing stalling or failing to connect.
+  * Fixed wireless connection when adb lists no mDNS services.
+  * Fixed Preferences not reopening, and Pair New Device in the tray menu.
+  * Fixed audio output in the Flatpak.
+  * Fixed clipped device rows and hidden buttons in device details.
+  * USB devices now show when debugging is off or the computer is not authorized.
+  * Fixed view-only mode, show touches with several devices, and safer saving of settings.
+
+ -- Ishu Singh <ishu.111636@yahoo.com>  Fri, 25 Dec 2026 12:00:00 +0530
+
 aurynk (1.3.1) noble; urgency=medium
   Added keyboard shortcuts, screenshots, minor bug fixes.
   * Keyboard shortcuts for connect, toggle mirroring, and screenshots.

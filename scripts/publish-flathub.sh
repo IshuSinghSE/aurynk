@@ -43,6 +43,9 @@ wget -q -O /tmp/aurynk.tar.gz "$TARBALL_URL"
 SHA256=$(sha256sum /tmp/aurynk.tar.gz | awk '{print $1}')
 echo "✅ SHA256: $SHA256"
 
+# The Python dependency list has to match the manifest
+cp "$(dirname "$MANIFEST_SRC")/python-dependencies.json" "$(dirname "$MANIFEST_DEST")/"
+
 # The manifest refers to this patch, so it has to travel with it
 mkdir -p "$(dirname "$MANIFEST_DEST")/patches"
 cp "$(dirname "$MANIFEST_SRC")/patches/scrcpy-notch.patch" "$(dirname "$MANIFEST_DEST")/patches/"
