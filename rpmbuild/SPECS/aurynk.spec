@@ -1,5 +1,5 @@
 Name:           aurynk
-Version:        1.3.1
+Version:        1.4.0
 Release:        1%{?dist}
 Summary:        Android Device Manager for Linux
 License:        GPL-3.0-or-later
@@ -65,5 +65,8 @@ DESTDIR=%{buildroot} ninja -C builddir install
 %doc README.md CHANGELOG.md
 
 %changelog
+* Fri Dec 25 2026 IshuSinghSE <ishu.111636@yahoo.com> - 1.4.0-1
+- Update to 1.4.0
+
 * Mon Jul 29 2024 IshuSinghSE <ishu.111636@yahoo.com> - 1.3.1-1
 - Initial RPM package release
