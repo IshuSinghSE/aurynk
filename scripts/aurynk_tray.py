@@ -61,6 +61,11 @@ class TrayHelper:
 
         icon_filename = style_file_map.get(icon_style, "io.github.IshuSinghSE.aurynk.tray.svg")
 
+        # The desktop draws the icon and cannot read paths inside the Flatpak
+        # sandbox. Give it a name; Flatpak exports the icon to the host's theme.
+        if os.path.exists("/.flatpak-info"):
+            return os.path.splitext(icon_filename)[0]
+
         # Try locations in order:
         # 1. Development: data/icons/
         # 2. Installed: /usr/share/aurynk/icons/ (or Flatpak equivalent)
