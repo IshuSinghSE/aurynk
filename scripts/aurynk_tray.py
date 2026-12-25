@@ -104,7 +104,9 @@ class TrayHelper:
             import json
             from pathlib import Path
 
-            config_dir = Path.home() / ".config" / "aurynk"
+            # Same folder the app saves to; Flatpak moves it with XDG_CONFIG_HOME
+            config_base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+            config_dir = Path(config_base) / "aurynk"
             settings_file = config_dir / "settings.json"
 
             if settings_file.exists():

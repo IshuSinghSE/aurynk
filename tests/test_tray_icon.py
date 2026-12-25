@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -49,6 +50,17 @@ class TestTrayIcon(unittest.TestCase):
         meson = (ROOT / "data" / "meson.build").read_text()
         loop = meson.split("foreach variant : tray_variants")[1].split("endforeach")[0]
         self.assertIn("'icons' / 'hicolor' / 'scalable' / 'apps'", loop)
+
+    def test_reads_the_style_from_the_same_folder_the_app_saves_to(self):
+        # Flatpak sets XDG_CONFIG_HOME, so the settings are not in ~/.config
+        tray = load_tray_helper()
+        helper = tray.TrayHelper.__new__(tray.TrayHelper)
+        with tempfile.TemporaryDirectory() as config:
+            folder = Path(config) / "aurynk"
+            folder.mkdir()
+            (folder / "settings.json").write_text('{"app": {"tray_icon_style": "white"}}')
+            with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": config}):
+                self.assertEqual(helper._get_icon_style_from_settings(), "white")
 
     def test_rpm_packages_the_theme_icons(self):
         # rpmbuild fails on any installed file that %files does not list
