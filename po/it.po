@@ -1,0 +1,1196 @@
+# ITALIAN TRNSLATION FOR AURYNK.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the aurynk package.
+# ALBANO BATTISTELLA <ALBANOBATTISTELLA@GMAIL.COM>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: aurynk \n"
+"Report-Msgid-Bugs-To: ishu.111636@yahoo.com\n"
+"POT-Creation-Date: 2026-01-10 15:15+0530\n"
+"PO-Revision-Date: 2026-26-12 15:19+0200\n"
+"Last-Translator: Albano Battistella <albanobattistella@gmail.com>\n"
+"Language-Team: Italian <albanobattistella@gmail.com>\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: aurynk/core/adb_manager.py:142
+#, python-brace-format
+msgid "✓ Device saved: {name}"
+msgstr "✓ Dispositivo salvato: {name}"
+
+#: aurynk/core/adb_manager.py:142 aurynk/core/adb_manager.py:291
+#: aurynk/services/device_monitor.py:111 aurynk/ui/windows/device_details.py:25
+#: aurynk/ui/windows/device_details.py:125
+#: aurynk/ui/windows/device_details.py:128
+#: aurynk/ui/windows/device_details.py:131
+#: aurynk/ui/windows/device_details.py:137
+#: aurynk/ui/windows/device_details.py:142
+#: aurynk/ui/windows/device_details.py:249
+#: aurynk/ui/windows/device_details.py:256
+#: aurynk/ui/windows/device_details.py:279
+#: aurynk/ui/windows/device_details.py:281
+#: aurynk/ui/windows/device_details.py:283
+#: aurynk/ui/windows/device_details.py:288
+#: aurynk/ui/windows/device_details.py:289
+#: aurynk/ui/windows/device_details.py:290
+#: aurynk/ui/windows/device_details.py:344
+msgid "Unknown"
+msgstr "Sconosciuto"
+
+#: aurynk/core/scrcpy_runner.py:98 aurynk/core/scrcpy_runner.py:493
+#, python-brace-format
+msgid "Aurynk: {serial_number}"
+msgstr "Aurynk: {serial_number}"
+
+#: aurynk/services/device_monitor.py:425
+msgid "Unlock device to auto-connect"
+msgstr "Sblocca il dispositivo per la connessione automatica"
+
+#: aurynk/services/device_monitor.py:500 aurynk/ui/windows/main_window.py:1000
+msgid "Remove Device?"
+msgstr "Rimuovere il dispositivo?"
+
+#: aurynk/services/device_monitor.py:502
+msgid ""
+"Are you sure you want to remove\n"
+"{} ?"
+msgstr ""
+"Vuoi davvero rimuovere\n"
+"{} ?"
+
+#: aurynk/services/device_monitor.py:514 aurynk/ui/dialogs/pairing_dialog.py:97
+#: aurynk/ui/dialogs/pairing_dialog.py:208
+#: aurynk/ui/windows/device_details.py:394
+#: aurynk/ui/windows/main_window.py:1012
+msgid "Cancel"
+msgstr "Annulla"
+
+#: aurynk/services/device_monitor.py:515
+#: aurynk/ui/windows/device_details.py:395
+#: aurynk/ui/windows/main_window.py:1013
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: aurynk/services/tray_service.py:45 aurynk/services/tray_service.py:239
+#: aurynk/services/tray_service.py:266 aurynk/services/tray_service.py:380
+#: aurynk/ui/windows/main_window.py:851
+msgid "Unknown Device"
+msgstr "Dispositivo sconosciuto"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:21
+msgid "Pair New Device"
+msgstr "Associa nuovo dispositivo"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:48
+msgid "How to Pair New Device"
+msgstr "Come associare un nuovo dispositivo"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:62
+msgid "1. On your phone, go to <b>Developer Options → Wireless Debugging</b>"
+msgstr "1. Sul telefono, vai in <b>Opzioni sviluppatore → Debug wireless</b>"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:69
+msgid "2. Tap <b>Pair device with QR code</b> and scan below"
+msgstr "2. Tocca <b>Associa dispositivo con codice QR</b> e scansiona qui sotto"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:90
+msgid "Generating QR code..."
+msgstr "Generazione del codice QR..."
+
+#: aurynk/ui/dialogs/pairing_dialog.py:124
+msgid "Scan the QR code with your phone"
+msgstr "Scansiona il codice QR con il telefono"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:147 aurynk/ui/widgets/qr_view.py:79
+msgid "Error: {}"
+msgstr "Errore: {}"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:151
+#, python-brace-format
+msgid "Device found: {name}"
+msgstr "Dispositivo trovato: {name}"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:170
+msgid "✓ Device paired successfully!"
+msgstr "✓ Dispositivo associato correttamente!"
+
+#: aurynk/ui/dialogs/pairing_dialog.py:187
+msgid "QR code expired. Try again."
+msgstr "Codice QR scaduto. Riprova."
+
+#: aurynk/ui/dialogs/pairing_dialog.py:189
+msgid "Try Again"
+msgstr "Riprova"
+
+#: aurynk/ui/widgets/qr_view.py:39
+msgid "QR code library not available"
+msgstr "Libreria per codici QR non disponibile"
+
+#: aurynk/ui/windows/about_window.py:36
+msgid ""
+"Android Device Manager for Linux with wireless pairing and mirroring support"
+msgstr ""
+"Gestore di dispositivi Android per Linux con supporto per associazione "
+"wireless e mirroring"
+
+#: aurynk/ui/windows/about_window.py:41
+msgid "Documentation"
+msgstr "Documentazione"
+
+#: aurynk/ui/windows/about_window.py:42
+msgid "Source Code"
+msgstr "Codice sorgente"
+
+#: aurynk/ui/windows/about_window.py:43
+msgid "Report an Issue"
+msgstr "Segnala un problema"
+
+#: aurynk/ui/windows/about_window.py:44
+msgid "Donate"
+msgstr "Fai una donazione"
+
+#: aurynk/ui/windows/about_window.py:48
+msgid "Built with"
+msgstr "Realizzato con"
+
+#: aurynk/ui/windows/about_window.py:59
+msgid "Python Libraries"
+msgstr "Librerie Python"
+
+#: aurynk/ui/windows/about_window.py:70
+msgid "Special Thanks"
+msgstr "Ringraziamenti speciali"
+
+#: aurynk/ui/windows/about_window.py:87
+msgid ""
+"<b>Privacy Notice</b>\n"
+"\n"
+"Aurynk does not collect, store, or transmit any personal information, device "
+"data, or usage statistics. All data remains on your local system.\n"
+"\n"
+"The debug information shown above is only displayed locally and is never "
+"sent anywhere unless you manually choose to share it (e.g., when reporting "
+"issues)."
+msgstr ""
+"<b>Informativa sulla privacy</b>\n"
+"\n"
+"Aurynk non raccoglie, memorizza o trasmette informazioni personali, dati del "
+"dispositivo o statistiche d'uso. Tutti i dati restano sul tuo sistema "
+"locale.\n"
+"\n"
+"Le informazioni di debug mostrate sopra vengono visualizzate solo in locale e "
+"non vengono mai inviate, a meno che tu non scelga di condividerle manualmente "
+"(ad es. quando segnali un problema)."
+
+#: aurynk/ui/windows/device_details.py:25
+#, python-brace-format
+msgid "Device: {name}"
+msgstr "Dispositivo: {name}"
+
+#: aurynk/ui/windows/device_details.py:60
+msgid "Preview"
+msgstr "Anteprima"
+
+#: aurynk/ui/windows/device_details.py:91
+msgid "Refresh Screenshot"
+msgstr "Aggiorna schermata"
+
+#: aurynk/ui/windows/device_details.py:99
+msgid "Refresh All Device Data"
+msgstr "Aggiorna tutti i dati del dispositivo"
+
+#: aurynk/ui/windows/device_details.py:107
+#: aurynk/ui/windows/device_details.py:381
+msgid "Remove Device"
+msgstr "Rimuovi dispositivo"
+
+#: aurynk/ui/windows/device_details.py:122
+msgid "Basic Information"
+msgstr "Informazioni di base"
+
+#: aurynk/ui/windows/device_details.py:125
+msgid "Device Name"
+msgstr "Nome dispositivo"
+
+#: aurynk/ui/windows/device_details.py:128
+msgid "Manufacturer"
+msgstr "Produttore"
+
+#: aurynk/ui/windows/device_details.py:131
+msgid "Android Version"
+msgstr "Versione Android"
+
+#: aurynk/ui/windows/device_details.py:138
+msgid "USB Serial"
+msgstr "Numero seriale USB"
+
+#: aurynk/ui/windows/device_details.py:142
+msgid "IP Address"
+msgstr "Indirizzo IP"
+
+#: aurynk/ui/windows/device_details.py:149
+msgid "Specifications"
+msgstr "Specifiche"
+
+#: aurynk/ui/windows/device_details.py:152
+msgid "RAM"
+msgstr "RAM"
+
+#: aurynk/ui/windows/device_details.py:152
+#: aurynk/ui/windows/device_details.py:154
+#: aurynk/ui/windows/device_details.py:157
+msgid "Loading..."
+msgstr "Caricamento..."
+
+#: aurynk/ui/windows/device_details.py:154
+msgid "Storage"
+msgstr "Memoria di archiviazione"
+
+#: aurynk/ui/windows/device_details.py:157
+msgid "Battery"
+msgstr "Batteria"
+
+#: aurynk/ui/windows/device_details.py:295
+msgid "Refreshing..."
+msgstr "Aggiornamento..."
+
+#: aurynk/ui/windows/device_details.py:383
+#, python-brace-format
+msgid ""
+"Are you sure you want to remove \n"
+" {device} ?"
+msgstr ""
+"Vuoi davvero rimuovere \n"
+" {device} ?"
+
+#: aurynk/ui/windows/device_details.py:384
+msgid "this device"
+msgstr "questo dispositivo"
+
+#: aurynk/ui/windows/main_window.py:317
+msgid "Main Menu"
+msgstr "Menu principale"
+
+#: aurynk/ui/windows/main_window.py:321
+msgid "Preferences"
+msgstr "Preferenze"
+
+#: aurynk/ui/windows/main_window.py:325
+msgid "About"
+msgstr "Informazioni"
+
+#: aurynk/ui/windows/main_window.py:336
+msgid "Add Device"
+msgstr "Aggiungi dispositivo"
+
+#: aurynk/ui/windows/main_window.py:379
+msgid "Connected via USB"
+msgstr "Connessi tramite USB"
+
+#: aurynk/ui/windows/main_window.py:383
+msgid "Wireless Devices"
+msgstr "Dispositivi wireless"
+
+#: aurynk/ui/windows/main_window.py:431
+msgid "Click to add a device"
+msgstr "Fai clic per aggiungere un dispositivo"
+
+#: aurynk/ui/windows/main_window.py:469
+msgid "Click \"Add Device\" to get started"
+msgstr "Fai clic su \"Aggiungi dispositivo\" per iniziare"
+
+#: aurynk/ui/windows/main_window.py:883
+msgid "Connected"
+msgstr "Connesso"
+
+#: aurynk/ui/windows/main_window.py:894
+msgid "Disconnect"
+msgstr "Disconnetti"
+
+#: aurynk/ui/windows/main_window.py:897
+msgid "Connect"
+msgstr "Connetti"
+
+#: aurynk/ui/windows/main_window.py:916 aurynk/ui/windows/main_window.py:937
+#: aurynk/ui/windows/main_window.py:1283 aurynk/ui/windows/main_window.py:1330
+#: aurynk/ui/windows/settings_window.py:363
+msgid "Mirroring"
+msgstr "Mirroring"
+
+#: aurynk/ui/windows/main_window.py:919 aurynk/ui/windows/main_window.py:922
+#: aurynk/ui/windows/main_window.py:940 aurynk/ui/windows/main_window.py:943
+#: aurynk/ui/windows/main_window.py:1287 aurynk/ui/windows/main_window.py:1291
+#: aurynk/ui/windows/main_window.py:1334
+msgid "Mirror"
+msgstr "Duplica schermo"
+
+#: aurynk/ui/windows/main_window.py:952
+msgid "Details"
+msgstr "Dettagli"
+
+#: aurynk/ui/windows/main_window.py:1001
+#, python-brace-format
+msgid ""
+"Are you sure you want to remove\n"
+"{device} ?"
+msgstr ""
+"Vuoi davvero rimuovere\n"
+"{device} ?"
+
+#: aurynk/ui/windows/main_window.py:1154
+msgid "Connecting"
+msgstr "Connessione in corso"
+
+#: aurynk/ui/windows/main_window.py:1459
+msgid "Unable to start screen mirroring"
+msgstr "Impossibile avviare il mirroring dello schermo"
+
+#: aurynk/ui/windows/main_window.py:1461
+#, python-brace-format
+msgid ""
+"Aurynk was unable to start scrcpy for device: {serial}.\n"
+"\n"
+"Common causes: scrcpy cannot see the ADB device (ADB does not list it), or "
+"you are using a snap-packaged scrcpy which lacks raw USB access.\n"
+"\n"
+"Remedies:\n"
+"  • Install a non-snap scrcpy from your distribution or build it locally.\n"
+"  • If you installed scrcpy via snap, connect the raw-usb interface:\n"
+"    sudo snap connect scrcpy:raw-usb :raw-usb\n"
+"  • Or set a full path to a non-snap `scrcpy` binary in Aurynk settings."
+msgstr ""
+"Aurynk non è riuscito ad avviare scrcpy per il dispositivo: {serial}.\n"
+"\n"
+"Cause comuni: scrcpy non vede il dispositivo ADB (ADB non lo elenca), oppure "
+"stai usando scrcpy in formato snap, che non ha accesso USB diretto.\n"
+"\n"
+"Soluzioni:\n"
+"  • Installa una versione non snap di scrcpy dalla tua distribuzione o compilala in locale.\n"
+"  • Se hai installato scrcpy tramite snap, collega l'interfaccia raw-usb:\n"
+"    sudo snap connect scrcpy:raw-usb :raw-usb\n"
+"  • Oppure imposta nelle impostazioni di Aurynk il percorso completo di un binario `scrcpy` non snap."
+
+#: aurynk/ui/windows/main_window.py:1478
+#: aurynk/ui/windows/settings_window.py:1740
+msgid "OK"
+msgstr "OK"
+
+#: aurynk/ui/windows/main_window.py:1497
+msgid "Unpair Device?"
+msgstr "Annullare l'associazione del dispositivo?"
+
+#: aurynk/ui/windows/main_window.py:1500
+msgid "Are you sure you want to unpair device {}?"
+msgstr "Vuoi davvero annullare l'associazione del dispositivo {}?"
+
+#: aurynk/ui/windows/settings_window.py:28
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: aurynk/ui/windows/settings_window.py:62
+msgid "Application"
+msgstr "Applicazione"
+
+#: aurynk/ui/windows/settings_window.py:67
+msgid "Appearance"
+msgstr "Aspetto"
+
+#: aurynk/ui/windows/settings_window.py:71
+msgid "Theme"
+msgstr "Tema"
+
+#: aurynk/ui/windows/settings_window.py:72
+msgid "Choose the application theme"
+msgstr "Scegli il tema dell'applicazione"
+
+#: aurynk/ui/windows/settings_window.py:74
+msgid "System"
+msgstr "Sistema"
+
+#: aurynk/ui/windows/settings_window.py:74
+msgid "Light"
+msgstr "Chiaro"
+
+#: aurynk/ui/windows/settings_window.py:74
+msgid "Dark"
+msgstr "Scuro"
+
+#: aurynk/ui/windows/settings_window.py:88
+msgid "General"
+msgstr "Generali"
+
+#: aurynk/ui/windows/settings_window.py:89
+msgid "Application behavior settings"
+msgstr "Impostazioni sul comportamento dell'applicazione"
+
+#: aurynk/ui/windows/settings_window.py:93
+msgid "Auto Connect"
+msgstr "Connessione automatica"
+
+#: aurynk/ui/windows/settings_window.py:94
+msgid "Automatically connect to devices when detected"
+msgstr "Connetti automaticamente i dispositivi quando vengono rilevati"
+
+#: aurynk/ui/windows/settings_window.py:101
+msgid "Show Notifications"
+msgstr "Mostra notifiche"
+
+#: aurynk/ui/windows/settings_window.py:102
+msgid "Display system notifications for device events"
+msgstr "Mostra notifiche di sistema per gli eventi dei dispositivi"
+
+#: aurynk/ui/windows/settings_window.py:109
+msgid "Monitor Interval"
+msgstr "Intervallo di monitoraggio"
+
+#: aurynk/ui/windows/settings_window.py:110
+msgid "Device monitoring interval in seconds"
+msgstr "Intervallo di monitoraggio dei dispositivi in secondi"
+
+#: aurynk/ui/windows/settings_window.py:127
+msgid "Behavior"
+msgstr "Comportamento"
+
+#: aurynk/ui/windows/settings_window.py:131
+msgid "Close to Tray"
+msgstr "Chiudi nell'area di notifica"
+
+#: aurynk/ui/windows/settings_window.py:132
+msgid "Hide window to system tray when closing (X)"
+msgstr "Nascondi la finestra nell'area di notifica alla chiusura (X)"
+
+#: aurynk/ui/windows/settings_window.py:139
+msgid "Start Minimized"
+msgstr "Avvia ridotto a icona"
+
+#: aurynk/ui/windows/settings_window.py:140
+msgid "Start application minimized to tray"
+msgstr "Avvia l'applicazione ridotta nell'area di notifica"
+
+#: aurynk/ui/windows/settings_window.py:147
+msgid "Start on System Startup"
+msgstr "Esegui all'avvio del sistema"
+
+#: aurynk/ui/windows/settings_window.py:148
+msgid "Automatically start Aurynk when you log in"
+msgstr "Avvia automaticamente Aurynk quando effettui l'accesso"
+
+#: aurynk/ui/windows/settings_window.py:159
+msgid "Wireless"
+msgstr "Wireless"
+
+#: aurynk/ui/windows/settings_window.py:164
+msgid "Wireless Connection"
+msgstr "Connessione wireless"
+
+#: aurynk/ui/windows/settings_window.py:165
+msgid "ADB wireless pairing and connection settings"
+msgstr "Impostazioni di associazione e connessione wireless ADB"
+
+#: aurynk/ui/windows/settings_window.py:169
+msgid "ADB Path"
+msgstr "Percorso di ADB"
+
+#: aurynk/ui/windows/settings_window.py:170
+msgid "Path to adb (leave blank for system default)"
+msgstr "Percorso di adb (lascia vuoto per il predefinito di sistema)"
+
+#: aurynk/ui/windows/settings_window.py:191
+msgid "Connection Timeout"
+msgstr "Timeout di connessione"
+
+#: aurynk/ui/windows/settings_window.py:192
+msgid "Timeout for ADB connections in seconds"
+msgstr "Timeout per le connessioni ADB in secondi"
+
+#: aurynk/ui/windows/settings_window.py:207
+msgid "Max Retry Attempts"
+msgstr "Numero massimo di tentativi"
+
+#: aurynk/ui/windows/settings_window.py:208
+msgid "Maximum number of connection retry attempts"
+msgstr "Numero massimo di nuovi tentativi di connessione"
+
+#: aurynk/ui/windows/settings_window.py:225
+msgid "Keep Alive Connection Interval"
+msgstr "Intervallo di keep-alive della connessione"
+
+#: aurynk/ui/windows/settings_window.py:226
+msgid "Keep the connection alive (0 to disable)"
+msgstr "Mantieni attiva la connessione (0 per disattivare)"
+
+#: aurynk/ui/windows/settings_window.py:241
+msgid "Security"
+msgstr "Sicurezza"
+
+#: aurynk/ui/windows/settings_window.py:245
+msgid "Auto-unpair on Disconnect"
+msgstr "Annulla associazione alla disconnessione"
+
+#: aurynk/ui/windows/settings_window.py:246
+msgid "Remove device from paired list when disconnected"
+msgstr "Rimuovi il dispositivo dall'elenco degli associati quando si disconnette"
+
+#: aurynk/ui/windows/settings_window.py:253
+msgid "Require Confirmation for Unpair"
+msgstr "Richiedi conferma per annullare l'associazione"
+
+#: aurynk/ui/windows/settings_window.py:254
+msgid "Show confirmation dialog before unpairing a device"
+msgstr "Mostra una conferma prima di annullare l'associazione di un dispositivo"
+
+#: aurynk/ui/windows/settings_window.py:265
+msgid "Power Management"
+msgstr "Risparmio energetico"
+
+#: aurynk/ui/windows/settings_window.py:269
+msgid "Auto Disconnect on Sleep"
+msgstr "Disconnetti in sospensione"
+
+#: aurynk/ui/windows/settings_window.py:270
+msgid "Disconnect devices when system goes to sleep"
+msgstr "Disconnetti i dispositivi quando il sistema va in sospensione"
+
+#: aurynk/ui/windows/settings_window.py:287
+msgid "USB"
+msgstr "USB"
+
+#: aurynk/ui/windows/settings_window.py:292
+msgid "USB Detection (experimental)"
+msgstr "Rilevamento USB (sperimentale)"
+
+#: aurynk/ui/windows/settings_window.py:293
+msgid "Settings for USB connected devices"
+msgstr "Impostazioni per i dispositivi connessi tramite USB"
+
+#: aurynk/ui/windows/settings_window.py:297
+msgid "Auto-detect USB Devices"
+msgstr "Rileva automaticamente i dispositivi USB"
+
+#: aurynk/ui/windows/settings_window.py:299
+msgid ""
+"Automatically detect and display USB connected Android devices "
+"(expermimental)"
+msgstr ""
+"Rileva e mostra automaticamente i dispositivi Android connessi tramite USB "
+"(sperimentale)"
+
+#: aurynk/ui/windows/settings_window.py:307
+msgid "USB Device Notifications"
+msgstr "Notifiche dei dispositivi USB"
+
+#: aurynk/ui/windows/settings_window.py:308
+msgid "Show notifications when USB devices connect/disconnect"
+msgstr "Mostra notifiche quando i dispositivi USB si connettono/disconnettono"
+
+#: aurynk/ui/windows/settings_window.py:315
+msgid "Prefer USB over Wireless"
+msgstr "Preferisci USB al wireless"
+
+#: aurynk/ui/windows/settings_window.py:318
+msgid ""
+"When a device is connected both via USB and wirelessly, prioritize USB "
+"connection for better performance"
+msgstr ""
+"Quando un dispositivo è connesso sia tramite USB sia in wireless, dai "
+"priorità alla connessione USB per prestazioni migliori"
+
+#: aurynk/ui/windows/settings_window.py:329
+msgid "USB Mirroring"
+msgstr "Mirroring USB"
+
+#: aurynk/ui/windows/settings_window.py:332
+msgid ""
+"USB devices use the same mirroring settings as wireless devices (see "
+"Mirroring tab), but generally offer better performance and lower latency"
+msgstr ""
+"I dispositivi USB usano le stesse impostazioni di mirroring di quelli "
+"wireless (vedi la scheda Mirroring), ma in genere offrono prestazioni "
+"migliori e minore latenza"
+
+#: aurynk/ui/windows/settings_window.py:338
+msgid "Performance Note"
+msgstr "Nota sulle prestazioni"
+
+#: aurynk/ui/windows/settings_window.py:341
+msgid ""
+"USB connections typically provide:\n"
+"• Lower latency\n"
+"• Higher quality streaming\n"
+"• More reliable audio (if enabled)\n"
+"• Better battery efficiency"
+msgstr ""
+"Le connessioni USB offrono in genere:\n"
+"• Minore latenza\n"
+"• Streaming di qualità superiore\n"
+"• Audio più affidabile (se attivato)\n"
+"• Minor consumo di batteria"
+
+#: aurynk/ui/windows/settings_window.py:368
+msgid "Session Options"
+msgstr "Opzioni di sessione"
+
+#: aurynk/ui/windows/settings_window.py:370
+msgid "These settings apply to both USB and wireless device mirroring"
+msgstr "Queste impostazioni valgono per il mirroring sia USB sia wireless"
+
+#: aurynk/ui/windows/settings_window.py:375
+msgid "Scrcpy Path"
+msgstr "Percorso di scrcpy"
+
+#: aurynk/ui/windows/settings_window.py:376
+msgid "Path to scrcpy binary (leave blank for system default)"
+msgstr "Percorso del binario scrcpy (lascia vuoto per il predefinito di sistema)"
+
+#: aurynk/ui/windows/settings_window.py:391
+msgid "Select scrcpy Binary"
+msgstr "Seleziona il binario scrcpy"
+
+#: aurynk/ui/windows/settings_window.py:394
+#: aurynk/ui/windows/settings_window.py:1406
+msgid "Executable files"
+msgstr "File eseguibili"
+
+#: aurynk/ui/windows/settings_window.py:424
+msgid "Always on Top"
+msgstr "Sempre in primo piano"
+
+#: aurynk/ui/windows/settings_window.py:425
+msgid "Keep mirror window above others."
+msgstr "Mantieni la finestra di mirroring sopra le altre."
+
+#: aurynk/ui/windows/settings_window.py:432
+msgid "Fullscreen"
+msgstr "Schermo intero"
+
+#: aurynk/ui/windows/settings_window.py:433
+msgid "Start in fullscreen mode."
+msgstr "Avvia a schermo intero."
+
+#: aurynk/ui/windows/settings_window.py:440
+msgid "Borderless Window"
+msgstr "Finestra senza bordi"
+
+#: aurynk/ui/windows/settings_window.py:441
+msgid "Remove window decorations."
+msgstr "Rimuovi le decorazioni della finestra."
+
+#: aurynk/ui/windows/settings_window.py:448
+#: aurynk/ui/windows/settings_window.py:1249
+msgid "Default"
+msgstr "Predefinito"
+
+#: aurynk/ui/windows/settings_window.py:454
+#: aurynk/ui/windows/settings_window.py:554
+msgid "Custom..."
+msgstr "Personalizzato..."
+
+#: aurynk/ui/windows/settings_window.py:472
+msgid "Window Initial Size"
+msgstr "Dimensione iniziale della finestra"
+
+#: aurynk/ui/windows/settings_window.py:481
+#: aurynk/ui/windows/settings_window.py:485
+#: aurynk/ui/windows/settings_window.py:502
+msgid "Width"
+msgstr "Larghezza"
+
+#: aurynk/ui/windows/settings_window.py:483
+#: aurynk/ui/windows/settings_window.py:487
+#: aurynk/ui/windows/settings_window.py:502
+msgid "Height"
+msgstr "Altezza"
+
+#: aurynk/ui/windows/settings_window.py:490
+msgid "Custom Size"
+msgstr "Dimensione personalizzata"
+
+#: aurynk/ui/windows/settings_window.py:499
+msgid "Let scrcpy decide"
+msgstr "Lascia decidere a scrcpy"
+
+#: aurynk/ui/windows/settings_window.py:543
+msgid "Window Initial Position"
+msgstr "Posizione iniziale della finestra"
+
+#: aurynk/ui/windows/settings_window.py:545
+msgid "Center"
+msgstr "Al centro"
+
+#: aurynk/ui/windows/settings_window.py:546
+msgid "Top Left"
+msgstr "In alto a sinistra"
+
+#: aurynk/ui/windows/settings_window.py:547
+msgid "Top Center"
+msgstr "In alto al centro"
+
+#: aurynk/ui/windows/settings_window.py:548
+msgid "Top Right"
+msgstr "In alto a destra"
+
+#: aurynk/ui/windows/settings_window.py:549
+msgid "Center Left"
+msgstr "Al centro a sinistra"
+
+#: aurynk/ui/windows/settings_window.py:550
+msgid "Center Right"
+msgstr "Al centro a destra"
+
+#: aurynk/ui/windows/settings_window.py:551
+msgid "Bottom Left"
+msgstr "In basso a sinistra"
+
+#: aurynk/ui/windows/settings_window.py:552
+msgid "Bottom Center"
+msgstr "In basso al centro"
+
+#: aurynk/ui/windows/settings_window.py:553
+msgid "Bottom Right"
+msgstr "In basso a destra"
+
+#: aurynk/ui/windows/settings_window.py:581
+msgid "X Position"
+msgstr "Posizione X"
+
+#: aurynk/ui/windows/settings_window.py:583
+msgid "Y Position"
+msgstr "Posizione Y"
+
+#: aurynk/ui/windows/settings_window.py:590
+msgid "Custom Position"
+msgstr "Posizione personalizzata"
+
+#: aurynk/ui/windows/settings_window.py:632
+msgid "Disable Screensaver"
+msgstr "Disattiva salvaschermo"
+
+#: aurynk/ui/windows/settings_window.py:633
+msgid "Prevent computer screensaver during mirroring."
+msgstr "Impedisci l'avvio del salvaschermo del computer durante il mirroring."
+
+#: aurynk/ui/windows/settings_window.py:642
+msgid "Stream Quality"
+msgstr "Qualità dello streaming"
+
+#: aurynk/ui/windows/settings_window.py:646
+msgid "Resolution Limit"
+msgstr "Limite di risoluzione"
+
+#: aurynk/ui/windows/settings_window.py:647
+msgid "Limit the maximum dimension of the video stream."
+msgstr "Limita la dimensione massima del flusso video."
+
+#: aurynk/ui/windows/settings_window.py:648
+msgid "Native (Max)"
+msgstr "Nativa (max)"
+
+#: aurynk/ui/windows/settings_window.py:673
+msgid "Video Bitrate (Mbps)"
+msgstr "Bitrate video (Mbps)"
+
+#: aurynk/ui/windows/settings_window.py:674
+msgid "Higher is better quality but uses more bandwidth."
+msgstr "Valori più alti migliorano la qualità ma usano più banda."
+
+#: aurynk/ui/windows/settings_window.py:681
+msgid "Video bitrate in Mbps"
+msgstr "Bitrate video in Mbps"
+
+#: aurynk/ui/windows/settings_window.py:692
+msgid "Frame Rate Cap"
+msgstr "Limite di frame rate"
+
+#: aurynk/ui/windows/settings_window.py:693
+msgid "Limit the frame rate to save resources."
+msgstr "Limita il frame rate per risparmiare risorse."
+
+#: aurynk/ui/windows/settings_window.py:694
+msgid "Max"
+msgstr "Max"
+
+#: aurynk/ui/windows/settings_window.py:719
+msgid "Video Codec"
+msgstr "Codec video"
+
+#: aurynk/ui/windows/settings_window.py:720
+msgid "Codec for video encoding."
+msgstr "Codec per la codifica video."
+
+#: aurynk/ui/windows/settings_window.py:740
+msgid "Video Encoder"
+msgstr "Codificatore video"
+
+#: aurynk/ui/windows/settings_window.py:753
+msgid ""
+"Specify a custom video encoder (e.g., 'OMX.google.h264.encoder', "
+"'c2.mtk.avc.encoder'). Leave empty to use the default encoder for the "
+"selected codec."
+msgstr ""
+"Specifica un codificatore video personalizzato (ad es. "
+"'OMX.google.h264.encoder', 'c2.mtk.avc.encoder'). Lascia vuoto per usare il "
+"codificatore predefinito del codec selezionato."
+
+#: aurynk/ui/windows/settings_window.py:761
+msgid "List available encoders from connected device"
+msgstr "Elenca i codificatori disponibili sul dispositivo connesso"
+
+#: aurynk/ui/windows/settings_window.py:787
+#: aurynk/ui/windows/settings_window.py:967
+msgid "No Device Connected"
+msgstr "Nessun dispositivo connesso"
+
+#: aurynk/ui/windows/settings_window.py:789
+#: aurynk/ui/windows/settings_window.py:969
+msgid "Please connect a device via USB or wireless to list available encoders."
+msgstr ""
+"Connetti un dispositivo tramite USB o wireless per elencare i codificatori "
+"disponibili."
+
+#: aurynk/ui/windows/settings_window.py:824
+msgid "Available Video Encoders"
+msgstr "Codificatori video disponibili"
+
+#: aurynk/ui/windows/settings_window.py:825
+msgid "Select a video encoder from your device:"
+msgstr "Seleziona un codificatore video del dispositivo:"
+
+#: aurynk/ui/windows/settings_window.py:831
+#: aurynk/ui/windows/settings_window.py:1007
+msgid "No Encoders Found"
+msgstr "Nessun codificatore trovato"
+
+#: aurynk/ui/windows/settings_window.py:833
+msgid ""
+"No video encoders were found on the device. The output may need manual "
+"parsing."
+msgstr ""
+"Nessun codificatore video trovato sul dispositivo. Potrebbe essere necessario "
+"analizzare manualmente l'output."
+
+#: aurynk/ui/windows/settings_window.py:838
+#: aurynk/ui/windows/settings_window.py:1014
+msgid "Unknown error"
+msgstr "Errore sconosciuto"
+
+#: aurynk/ui/windows/settings_window.py:840
+#: aurynk/ui/windows/settings_window.py:861
+#: aurynk/ui/windows/settings_window.py:1016
+#: aurynk/ui/windows/settings_window.py:1037
+msgid "Error"
+msgstr "Errore"
+
+#: aurynk/ui/windows/settings_window.py:841
+#: aurynk/ui/windows/settings_window.py:1017
+#, python-brace-format
+msgid ""
+"Failed to list encoders:\n"
+"{error}"
+msgstr ""
+"Impossibile elencare i codificatori:\n"
+"{error}"
+
+#: aurynk/ui/windows/settings_window.py:847
+#: aurynk/ui/windows/settings_window.py:1023
+msgid "Timeout"
+msgstr "Tempo scaduto"
+
+#: aurynk/ui/windows/settings_window.py:848
+#: aurynk/ui/windows/settings_window.py:1024
+msgid ""
+"Command timed out. Please ensure the device is connected and responsive."
+msgstr ""
+"Tempo scaduto per il comando. Assicurati che il dispositivo sia connesso e "
+"risponda."
+
+#: aurynk/ui/windows/settings_window.py:853
+#: aurynk/ui/windows/settings_window.py:1029
+msgid "Scrcpy Not Found"
+msgstr "Scrcpy non trovato"
+
+#: aurynk/ui/windows/settings_window.py:855
+#: aurynk/ui/windows/settings_window.py:1031
+msgid ""
+"scrcpy command not found. Please install scrcpy or configure the path in "
+"settings."
+msgstr ""
+"Comando scrcpy non trovato. Installa scrcpy o configura il percorso nelle "
+"impostazioni."
+
+#: aurynk/ui/windows/settings_window.py:862
+#: aurynk/ui/windows/settings_window.py:1038
+#, python-brace-format
+msgid "Failed to list encoders: {error}"
+msgstr "Impossibile elencare i codificatori: {error}"
+
+#: aurynk/ui/windows/settings_window.py:876
+msgid "Audio Input"
+msgstr "Ingresso audio"
+
+#: aurynk/ui/windows/settings_window.py:880
+msgid "Enable Audio"
+msgstr "Attiva audio"
+
+#: aurynk/ui/windows/settings_window.py:882
+msgid ""
+"Stream device audio to PC. Works reliably over USB, may be unstable over "
+"wireless."
+msgstr ""
+"Trasmetti l'audio del dispositivo al PC. Affidabile tramite USB, può essere "
+"instabile in wireless."
+
+#: aurynk/ui/windows/settings_window.py:894
+msgid "Audio Source"
+msgstr "Sorgente audio"
+
+#: aurynk/ui/windows/settings_window.py:896
+msgid "Choose between device output or mic. Works best over USB connection."
+msgstr ""
+"Scegli tra l'uscita del dispositivo e il microfono. Funziona meglio con la "
+"connessione USB."
+
+#: aurynk/ui/windows/settings_window.py:898
+msgid "default"
+msgstr "predefinita"
+
+#: aurynk/ui/windows/settings_window.py:898
+msgid "output"
+msgstr "uscita"
+
+#: aurynk/ui/windows/settings_window.py:898
+msgid "mic"
+msgstr "microfono"
+
+#: aurynk/ui/windows/settings_window.py:918
+msgid "Audio Encoder"
+msgstr "Codificatore audio"
+
+#: aurynk/ui/windows/settings_window.py:931
+msgid ""
+"Specify a custom audio encoder (e.g., 'c2.android.opus.encoder', "
+"'c2.android.aac.encoder'). Leave empty to use the default encoder for audio."
+msgstr ""
+"Specifica un codificatore audio personalizzato (ad es. "
+"'c2.android.opus.encoder', 'c2.android.aac.encoder'). Lascia vuoto per usare "
+"il codificatore audio predefinito."
+
+#: aurynk/ui/windows/settings_window.py:940
+msgid "List available audio encoders from connected device"
+msgstr "Elenca i codificatori audio disponibili sul dispositivo connesso"
+
+#: aurynk/ui/windows/settings_window.py:1000
+msgid "Available Audio Encoders"
+msgstr "Codificatori audio disponibili"
+
+#: aurynk/ui/windows/settings_window.py:1001
+msgid "Select an audio encoder from your device:"
+msgstr "Seleziona un codificatore audio del dispositivo:"
+
+#: aurynk/ui/windows/settings_window.py:1009
+msgid ""
+"No audio encoders were found on the device. The output may need manual "
+"parsing."
+msgstr ""
+"Nessun codificatore audio trovato sul dispositivo. Potrebbe essere necessario "
+"analizzare manualmente l'output."
+
+#: aurynk/ui/windows/settings_window.py:1052
+msgid "Device Control"
+msgstr "Controllo del dispositivo"
+
+#: aurynk/ui/windows/settings_window.py:1056
+msgid "Show Touches"
+msgstr "Mostra tocchi"
+
+#: aurynk/ui/windows/settings_window.py:1058
+msgid "Visual feedback for touches (only works for physical device input)."
+msgstr ""
+"Riscontro visivo dei tocchi (funziona solo per l'input fisico sul "
+"dispositivo)."
+
+#: aurynk/ui/windows/settings_window.py:1089
+msgid "Keep Device Screen On (experimental)"
+msgstr "Mantieni acceso lo schermo del dispositivo (sperimentale)"
+
+#: aurynk/ui/windows/settings_window.py:1092
+msgid ""
+"Keep device screen on during mirroring (may not work on all devices or "
+"wireless mode)."
+msgstr ""
+"Mantieni acceso lo schermo del dispositivo durante il mirroring (potrebbe non "
+"funzionare su tutti i dispositivi o in modalità wireless)."
+
+#: aurynk/ui/windows/settings_window.py:1109
+msgid "Turn Device Screen Off"
+msgstr "Spegni lo schermo del dispositivo"
+
+#: aurynk/ui/windows/settings_window.py:1110
+msgid "Mirror with device screen off."
+msgstr "Esegui il mirroring con lo schermo del dispositivo spento."
+
+#: aurynk/ui/windows/settings_window.py:1125
+msgid "View-only Mode"
+msgstr "Modalità sola visualizzazione"
+
+#: aurynk/ui/windows/settings_window.py:1126
+msgid "Disable device control (view only)"
+msgstr "Disattiva il controllo del dispositivo (sola visualizzazione)"
+
+#: aurynk/ui/windows/settings_window.py:1137
+msgid "Keyboard/Mouse via OTG (experimental)"
+msgstr "Tastiera/mouse tramite OTG (sperimentale)"
+
+#: aurynk/ui/windows/settings_window.py:1138
+msgid "Control device using OTG keyboard/mouse"
+msgstr "Controlla il dispositivo con tastiera/mouse OTG"
+
+#: aurynk/ui/windows/settings_window.py:1140
+msgid "None"
+msgstr "Nessuno"
+
+#: aurynk/ui/windows/settings_window.py:1141
+msgid "Keyboard (uhid)"
+msgstr "Tastiera (uhid)"
+
+#: aurynk/ui/windows/settings_window.py:1142
+msgid "Mouse (uhid)"
+msgstr "Mouse (uhid)"
+
+#: aurynk/ui/windows/settings_window.py:1143
+msgid "Keyboard (aoa)"
+msgstr "Tastiera (aoa)"
+
+#: aurynk/ui/windows/settings_window.py:1144
+msgid "Mouse (aoa)"
+msgstr "Mouse (aoa)"
+
+#: aurynk/ui/windows/settings_window.py:1164
+msgid "Recording"
+msgstr "Registrazione"
+
+#: aurynk/ui/windows/settings_window.py:1168
+msgid "Record Mirroring"
+msgstr "Registra mirroring"
+
+#: aurynk/ui/windows/settings_window.py:1169
+msgid "Enable/disable recording of mirroring session."
+msgstr "Attiva/disattiva la registrazione della sessione di mirroring."
+
+#: aurynk/ui/windows/settings_window.py:1180
+msgid "Record Format"
+msgstr "Formato di registrazione"
+
+#: aurynk/ui/windows/settings_window.py:1181
+msgid "Select recording format."
+msgstr "Seleziona il formato di registrazione."
+
+#: aurynk/ui/windows/settings_window.py:1202
+msgid "Recording Path"
+msgstr "Percorso delle registrazioni"
+
+#: aurynk/ui/windows/settings_window.py:1217
+msgid "Choose Recording Directory"
+msgstr "Scegli la cartella delle registrazioni"
+
+#: aurynk/ui/windows/settings_window.py:1242
+msgid "Advanced Options (experimental)"
+msgstr "Opzioni avanzate (sperimentali)"
+
+#: aurynk/ui/windows/settings_window.py:1246
+msgid "Hardware Acceleration"
+msgstr "Accelerazione hardware"
+
+#: aurynk/ui/windows/settings_window.py:1247
+msgid "Use GPU for encoding."
+msgstr "Usa la GPU per la codifica."
+
+#: aurynk/ui/windows/settings_window.py:1267
+msgid "No Window"
+msgstr "Nessuna finestra"
+
+#: aurynk/ui/windows/settings_window.py:1268
+msgid "Run without a window (background only)"
+msgstr "Esegui senza finestra (solo in background)"
+
+#: aurynk/ui/windows/settings_window.py:1279
+msgid "No Video"
+msgstr "Nessun video"
+
+#: aurynk/ui/windows/settings_window.py:1280
+msgid "Audio/control only (no video stream)"
+msgstr "Solo audio/controllo (nessun flusso video)"
+
+#: aurynk/ui/windows/settings_window.py:1291
+msgid "No Audio"
+msgstr "Nessun audio"
+
+#: aurynk/ui/windows/settings_window.py:1292
+msgid "Video/control only (no audio stream)"
+msgstr "Solo video/controllo (nessun flusso audio)"
+
+#: aurynk/ui/windows/settings_window.py:1303
+msgid "No Control"
+msgstr "Nessun controllo"
+
+#: aurynk/ui/windows/settings_window.py:1304
+msgid "Mirror only, no input"
+msgstr "Solo mirroring, nessun input"
+
+#: aurynk/ui/windows/settings_window.py:1388
+msgid "Invalid path or not executable"
+msgstr "Percorso non valido o file non eseguibile"
+
+#: aurynk/ui/windows/settings_window.py:1391
+msgid "Path to adb binary (leave blank for system default)"
+msgstr "Percorso del binario adb (lascia vuoto per il predefinito di sistema)"
+
+#: aurynk/ui/windows/settings_window.py:1400
+msgid "Select ADB Binary"
+msgstr "Seleziona il binario ADB"
+
+#: aurynk/ui/windows/settings_window.py:1667
+msgid "🔧 Hardware Encoders (Recommended)"
+msgstr "🔧 Codificatori hardware (consigliati)"
+
+#: aurynk/ui/windows/settings_window.py:1696
+msgid "💻 Software Encoders"
+msgstr "💻 Codificatori software"
+
+#: aurynk/ui/windows/settings_window.py:1736
+msgid "Close"
+msgstr "Chiudi"
+
+#: aurynk/utils/notify.py:28
+msgid "Device Connected"
+msgstr "Dispositivo connesso"
+
+#: aurynk/utils/notify.py:28
+#, python-brace-format
+msgid "{name} is now connected."
+msgstr "{name} è ora connesso."
+
+#: aurynk/utils/notify.py:32
+msgid "Device Disconnected"
+msgstr "Dispositivo disconnesso"
+
+#: aurynk/utils/notify.py:33
+#, python-brace-format
+msgid "{name} is now disconnected."
+msgstr "{name} è ora disconnesso."
+
+#: aurynk/utils/notify.py:37
+msgid "Device Error"
+msgstr "Errore del dispositivo"
+
+#: aurynk/utils/notify.py:38
+#, python-brace-format
+msgid "{name}: {extra}"
+msgstr "{name}: {extra}"
+
+#: aurynk/utils/notify.py:42
+msgid "Device Event"
+msgstr "Evento del dispositivo"
