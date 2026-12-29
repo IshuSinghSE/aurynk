@@ -30,24 +30,12 @@
     
     <child>
       <object class="AdwHeaderBar" id="header_bar">
-        <!-- Logo and title at the start -->
+        <!-- Donate button at the start -->
         <child type="start">
-          <object class="GtkBox" id="app_logo_box">
-            <property name="orientation">horizontal</property>
-            <property name="spacing">8</property>
-            <child>
-              <object class="GtkImage" id="app_logo">
-                <property name="icon-name">io.github.IshuSinghSE.aurynk</property>
-                <property name="pixel-size">40</property>
-              </object>
-            </child>
-              <child>
-                <object class="GtkButton" id="donate_button">
-                  <property name="icon-name">emblem-favorite-symbolic</property>
-                  <property name="valign">center</property>
-                  <property name="tooltip-text">Sponsor the project</property>
-                </object>
-              </child>
+          <object class="GtkButton" id="donate_button">
+            <property name="icon-name">emblem-favorite-symbolic</property>
+            <property name="valign">center</property>
+            <property name="tooltip-text">Sponsor the project</property>
           </object>
         </child>
         <!-- Remove the center title (middle Aurynk label) -->
