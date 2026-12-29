@@ -27,6 +27,13 @@ from aurynk.utils.logger import get_logger
 logger = get_logger("MainWindow")
 
 
+def _display_model(value):
+    """Turn a udev model id such as ``Pixel_10`` into its display name ``Pixel 10``."""
+    if isinstance(value, str):
+        return value.replace("_", " ")
+    return value
+
+
 class AurynkWindow(Adw.ApplicationWindow):
     """Main application window."""
 
@@ -187,7 +194,7 @@ class AurynkWindow(Adw.ApplicationWindow):
                 adb_props = dev.get("adb_props") or {}
                 name = (
                     adb_props.get("model")
-                    or dev.get("properties", {}).get("ID_MODEL")
+                    or _display_model(dev.get("properties", {}).get("ID_MODEL"))
                     or dev.get("name")
                     or serial
                 )
@@ -774,9 +781,9 @@ class AurynkWindow(Adw.ApplicationWindow):
         import subprocess
 
         dev_data = {
-            "name": device.get("ID_MODEL", "Unknown Model"),
+            "name": _display_model(device.get("ID_MODEL", "Unknown Model")),
             "manufacturer": device.get("ID_VENDOR", "Unknown Vendor"),
-            "model": device.get("ID_MODEL"),
+            "model": _display_model(device.get("ID_MODEL")),
             "serial": serial,
             "short_serial": device.get("ID_SERIAL_SHORT"),
             "is_usb": True,

@@ -59,6 +59,12 @@ class TestUSBStatus(unittest.TestCase):
         device = {"serial": "Xiaomi_Redmi_6TI7", "short_serial": "6TI7"}
         self.assertEqual(serial_of(None, device), "6TI7")
 
+    def test_udev_model_underscores_become_spaces(self):
+        display = load("_display_model", {})
+        self.assertEqual(display("Pixel_10"), "Pixel 10")
+        self.assertEqual(display("Pixel 10"), "Pixel 10")
+        self.assertIsNone(display(None))
+
 
 if __name__ == "__main__":
     unittest.main()
