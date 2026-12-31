@@ -31,12 +31,13 @@ class PinEntryBox(Gtk.Box):
 
         # Box for digit entries
         digits_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        digits_box.set_halign(Gtk.Align.CENTER)
 
         for i in range(num_digits):
             entry = Gtk.Entry()
             entry.set_max_length(1)
-            entry.set_width_chars(2)
+            entry.set_width_chars(1)
+            entry.set_max_width_chars(2)
+            entry.set_hexpand(True)
             entry.set_alignment(0.5)
             entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
             entry.get_style_context().add_class("pin-entry")

@@ -44,6 +44,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         # Window properties
         self.set_title(_("Settings"))
         self.set_default_size(700, 540)
+        self.set_size_request(360, 294)
         self.set_modal(False)
         self.set_hide_on_close(True)
 
@@ -52,11 +53,15 @@ class SettingsWindow(Adw.PreferencesWindow):
         if parent_window:
             self.set_transient_for(parent_window)
 
+        # Applied when the window is narrow; pages add their own setters to it
+        self._breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 550sp"))
+
         # Add preference pages for top navigation bar
         self._create_app_page()
         self._create_adb_page()
         self._create_usb_page()
         self._create_scrcpy_page()
+        self.add_breakpoint(self._breakpoint)
 
         logger.info("Settings window initialized")
 
@@ -72,6 +77,19 @@ class SettingsWindow(Adw.PreferencesWindow):
             style_manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
         logger.info(f"Applied theme: {theme}")
+
+    def _create_spin_pair(self, first_label, first_spin, second_label, second_spin):
+        """Create two labelled spin buttons, side by side or stacked in a narrow window."""
+        pair = Gtk.Box(spacing=12, valign=Gtk.Align.CENTER)
+        for text, spin in ((first_label, first_spin), (second_label, second_spin)):
+            box = Gtk.Box(spacing=12, halign=Gtk.Align.END)
+            box.append(Gtk.Label(label=text))
+            box.append(spin)
+            pair.append(box)
+        self._breakpoint.add_setter(pair, "orientation", Gtk.Orientation.VERTICAL)
+        self._breakpoint.add_setter(pair, "margin-top", 6)
+        self._breakpoint.add_setter(pair, "margin-bottom", 6)
+        return pair
 
     def _create_app_page(self):
         """Create the Application settings page."""
@@ -275,6 +293,8 @@ class SettingsWindow(Adw.PreferencesWindow):
 
         adb_path_entry = Gtk.Entry()
         adb_path_entry.set_hexpand(True)
+        adb_path_entry.set_valign(Gtk.Align.CENTER)
+        adb_path_entry.set_width_chars(10)
         adb_path_entry.set_placeholder_text("/usr/bin/adb")
         adb_path_entry.set_text(self.settings.get("adb", "adb_path", ""))
         adb_path_entry.connect("changed", self._on_adb_path_changed, adb_path_row)
@@ -496,6 +516,8 @@ class SettingsWindow(Adw.PreferencesWindow):
         scrcpy_path_row.set_subtitle(_("Path to scrcpy binary (leave blank for system default)"))
         scrcpy_path_entry = Gtk.Entry()
         scrcpy_path_entry.set_hexpand(True)
+        scrcpy_path_entry.set_valign(Gtk.Align.CENTER)
+        scrcpy_path_entry.set_width_chars(10)
         scrcpy_path_entry.set_placeholder_text("/usr/bin/scrcpy")
         scrcpy_path_entry.set_text(self.settings.get("scrcpy", "scrcpy_path", ""))
         scrcpy_path_row.add_suffix(scrcpy_path_entry)
@@ -601,11 +623,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         width_spin.set_tooltip_text(_("Width"))
         height_spin = Gtk.SpinButton(adjustment=height_adj, digits=0)
         height_spin.set_tooltip_text(_("Height"))
-        wh_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        wh_box.append(Gtk.Label(label=_("Width"), xalign=0))
-        wh_box.append(width_spin)
-        wh_box.append(Gtk.Label(label=_("Height"), xalign=0))
-        wh_box.append(height_spin)
+        wh_box = self._create_spin_pair(_("Width"), width_spin, _("Height"), height_spin)
         wh_row = Adw.ActionRow()
         wh_row.set_title(_("Custom Size"))
         wh_row.set_activatable(False)
@@ -701,11 +719,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         x_spin.set_tooltip_text(_("X Position"))
         y_spin = Gtk.SpinButton(adjustment=y_adj, digits=0)
         y_spin.set_tooltip_text(_("Y Position"))
-        xy_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        xy_box.append(Gtk.Label(label="X", xalign=0))
-        xy_box.append(x_spin)
-        xy_box.append(Gtk.Label(label="Y", xalign=0))
-        xy_box.append(y_spin)
+        xy_box = self._create_spin_pair("X", x_spin, "Y", y_spin)
         xy_row = Adw.ActionRow()
         xy_row.set_title(_("Custom Position"))
         xy_row.set_activatable(False)
@@ -796,6 +810,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         bitrate_scale.set_value(self.settings.get("scrcpy", "video_bitrate", 8))
         bitrate_scale.set_digits(0)
         bitrate_scale.set_hexpand(True)
+        bitrate_scale.set_size_request(120, -1)
         bitrate_scale.set_draw_value(True)
         bitrate_scale.set_value_pos(Gtk.PositionType.RIGHT)
         bitrate_scale.set_tooltip_text(_("Video bitrate in Mbps"))

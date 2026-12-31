@@ -283,4 +283,7 @@
     <control>keyboard</control>
     <control>pointing</control>
   </recommends>
+  <supports>
+    <control>touch</control>
+  </supports>
 </component>

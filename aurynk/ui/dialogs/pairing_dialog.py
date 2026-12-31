@@ -42,8 +42,8 @@ class PairingDialog(Gtk.Dialog):
         content.set_spacing(0)
         content.set_margin_top(20)
         content.set_margin_bottom(20)
-        content.set_margin_start(20)
-        content.set_margin_end(20)
+        content.set_margin_start(12)
+        content.set_margin_end(12)
 
         # ViewStack for switching between QR and Manual methods
         self.view_stack = Adw.ViewStack()
@@ -66,7 +66,12 @@ class PairingDialog(Gtk.Dialog):
         switcher.set_margin_bottom(20)
 
         content.append(switcher)
-        content.append(self.view_stack)
+
+        # Scroll when the screen is too short, e.g. a phone in landscape
+        scrolled = Gtk.ScrolledWindow(vexpand=True, propagate_natural_height=True)
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_child(self.view_stack)
+        content.append(scrolled)
 
     def _create_qr_page(self):
         """Create QR code pairing page."""
@@ -94,6 +99,8 @@ class PairingDialog(Gtk.Dialog):
             f'<span size="medium">{_("1. On your phone, go to <b>Developer Options → Wireless Debugging</b>")}</span>'
         )
         instr1.set_halign(Gtk.Align.CENTER)
+        instr1.set_wrap(True)
+        instr1.set_justify(Gtk.Justification.CENTER)
         instr1.get_style_context().add_class("dim-label")
         instr2 = Gtk.Label()
         instr2.set_markup(
@@ -101,6 +108,8 @@ class PairingDialog(Gtk.Dialog):
             f'<span size="medium">{_("2. Tap <b>Pair device with QR code</b> and scan below")}</span>'
         )
         instr2.set_halign(Gtk.Align.CENTER)
+        instr2.set_wrap(True)
+        instr2.set_justify(Gtk.Justification.CENTER)
         instr2.get_style_context().add_class("dim-label")
         instructions.append(instr1)
         instructions.append(instr2)
@@ -121,6 +130,8 @@ class PairingDialog(Gtk.Dialog):
         # Status label (centered, subtle)
         self.qr_status_label = Gtk.Label(label=_("Generating QR code..."))
         self.qr_status_label.set_halign(Gtk.Align.CENTER)
+        self.qr_status_label.set_wrap(True)
+        self.qr_status_label.set_justify(Gtk.Justification.CENTER)
         self.qr_status_label.set_margin_top(8)
         self.qr_status_label.get_style_context().add_class("dim-label")
 
@@ -166,8 +177,6 @@ class PairingDialog(Gtk.Dialog):
         form_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         form_box.set_margin_top(20)
         form_box.set_margin_bottom(20)
-        form_box.set_margin_start(40)
-        form_box.set_margin_end(40)
 
         # IP Address Entry (traditional entry row)
         ip_group = Adw.PreferencesGroup()
@@ -208,7 +217,7 @@ class PairingDialog(Gtk.Dialog):
         self.code_entry = code_pin
         form_box.append(code_pin)
 
-        page.append(form_box)
+        page.append(Adw.Clamp(maximum_size=360, child=form_box))
 
         # Status label
         self.manual_status_label = Gtk.Label(label="")
