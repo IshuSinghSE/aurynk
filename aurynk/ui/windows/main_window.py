@@ -34,6 +34,8 @@ class AurynkWindow(Adw.ApplicationWindow):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        # True while the window is too narrow to show a device's buttons beside its name
+        self._narrow = False
         # Initialize ADB controller
         self.adb_controller = ADBController()
 
@@ -143,8 +145,8 @@ class AurynkWindow(Adw.ApplicationWindow):
         self.set_title("Aurynk")
         self.set_icon_name("io.github.IshuSinghSE.aurynk")
         self.set_default_size(700, 520)
-        # Narrower than this, device names and details no longer fit beside the buttons
-        self.set_size_request(680, 400)
+        # Small enough for a phone in portrait or landscape
+        self.set_size_request(360, 294)
         # Store window position when hiding
         self._stored_position = None
         # Handle close-request to hide window instead of closing app
@@ -157,6 +159,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         except Exception as e:
             logger.error(f"Could not load UI template: {e}")
             self._setup_ui_programmatically()
+        self._setup_breakpoint()
 
         # Apply any cached devices now that UI (and `usb_group`) exists.
         try:
@@ -473,6 +476,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         if main_content:
             self.set_content(main_content)
             self.device_list_box = builder.get_object("device_list")
+            self._list_container = builder.get_object("device_list_container")
 
             # Setup groups
             self._setup_device_groups()
@@ -596,6 +600,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         self.device_list_box.set_margin_start(32)
         self.device_list_box.set_margin_end(32)
 
+        self._list_container = self.device_list_box
         scrolled.set_child(self.device_list_box)
         main_box.append(scrolled)
 
@@ -607,6 +612,44 @@ class AurynkWindow(Adw.ApplicationWindow):
         # Load initial device list
         self._refresh_device_list()
         self._refresh_usb_list()
+
+    def _setup_breakpoint(self):
+        """Move each device's buttons below its name when the window is narrow."""
+        breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
+        breakpoint.add_setter(self._list_container, "margin-start", 12)
+        breakpoint.add_setter(self._list_container, "margin-end", 12)
+        breakpoint.connect("apply", lambda *_a: self._set_narrow(True))
+        breakpoint.connect("unapply", lambda *_a: self._set_narrow(False))
+        self.add_breakpoint(breakpoint)
+
+    def _set_narrow(self, narrow):
+        self._narrow = narrow
+        usb_rows = [e.get("row") if isinstance(e, dict) else e for e in self.usb_rows.values()]
+        for row in usb_rows + self._wireless_rows:
+            if hasattr(row, "_status_box"):  # not the empty state
+                self._layout_device_row(row, narrow)
+
+    @staticmethod
+    def _layout_device_row(row, narrow):
+        """Place a row's buttons beside the device info, or below it when narrow.
+
+        Only grid positions change: other code finds the labels and buttons by child order.
+        """
+        cell = row.get_layout_manager().get_layout_child(row._status_box)
+        cell.set_column(0 if narrow else 2)
+        cell.set_row(1 if narrow else 0)
+        cell.set_column_span(2 if narrow else 1)
+
+        row.set_margin_start(0 if narrow else 24)
+        row.set_margin_end(0 if narrow else 24)
+        row._info_box.set_margin_end(12 if narrow else 0)
+        row._status_box.set_margin_start(12 if narrow else 0)
+        row._status_box.set_margin_bottom(12 if narrow else 0)
+
+        # Fill the line, and let long translations shorten instead of widening the window
+        for button in row._wide_buttons:
+            button.set_hexpand(narrow)
+            button.set_can_shrink(narrow)
 
     def _setup_device_groups(self):
         # Clear main box just in case
@@ -709,6 +752,7 @@ class AurynkWindow(Adw.ApplicationWindow):
             click_msg = _('Click "Add Device" to get started')
             empty_label.set_markup(f'<span alpha="50%" >{click_msg}</span>')
             empty_label.set_justify(Gtk.Justification.CENTER)
+            empty_label.set_wrap(True)
             empty_label.set_margin_bottom(64)
             empty_label.set_halign(Gtk.Align.CENTER)
             empty_box.append(empty_label)
@@ -1050,9 +1094,7 @@ class AurynkWindow(Adw.ApplicationWindow):
 
     def _create_device_row(self, device, is_usb=False):
         """Create a row widget for a device."""
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        row.set_margin_start(24)
-        row.set_margin_end(24)
+        row = Gtk.Grid(column_spacing=12)
 
         # Store device data on the row for easier updates
         row._device_data = device
@@ -1078,7 +1120,7 @@ class AurynkWindow(Adw.ApplicationWindow):
         icon.set_margin_bottom(4)
 
         icon.set_pixel_size(56)
-        row.append(icon)
+        row.attach(icon, 0, 0, 1, 1)
 
         # Device info
         info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1110,7 +1152,7 @@ class AurynkWindow(Adw.ApplicationWindow):
             details_label.add_css_class("dim-label")
             info_box.append(details_label)
 
-        row.append(info_box)
+        row.attach(info_box, 1, 0, 1, 1)
 
         # Status and actions
         status_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -1231,7 +1273,11 @@ class AurynkWindow(Adw.ApplicationWindow):
         details_btn.connect("clicked", lambda btn, *a: _details_clicked(btn))
         status_box.append(details_btn)
 
-        row.append(status_box)
+        row.attach(status_box, 2, 0, 1, 1)
+        row._info_box = info_box
+        row._status_box = status_box
+        row._wide_buttons = (status_btn, mirror_btn)
+        self._layout_device_row(row, self._narrow)
         return row
 
     def _on_status_clicked(self, button, device, connected):

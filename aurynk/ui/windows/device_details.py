@@ -24,6 +24,7 @@ class DeviceDetailsWindow(Adw.Window):
 
         self.set_title(_("Device: {name}").format(name=device.get("name", _("Unknown"))))
         self.set_default_size(900, 600)
+        self.set_size_request(360, 294)
 
         self._setup_ui()
 
@@ -167,6 +168,14 @@ class DeviceDetailsWindow(Adw.Window):
         main_box.append(scrolled)
 
         self.set_content(main_box)
+
+        # Stack the preview above the info when they no longer fit side by side
+        breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
+        breakpoint.add_setter(content, "orientation", Gtk.Orientation.VERTICAL)
+        breakpoint.add_setter(content, "margin-start", 12)
+        breakpoint.add_setter(content, "margin-end", 12)
+        breakpoint.add_setter(self.screenshot_image, "pixel-size", 280)
+        self.add_breakpoint(breakpoint)
 
     def _add_info_row(self, group, label, value):
         """Add an information row to a preferences group."""
